@@ -1,0 +1,455 @@
+# FlowLab 전체 실행: docker compose up -d
+# 수집(receiver·backfill) → Kafka → 정규화 → Flink 감지 → PostgreSQL → Django API → Vue
+# 배치·검색·보관: Airflow(Spark 로컬 모드) → HDFS · Elasticsearch · PostgreSQL(pgvector)
+services:
+  kafka:
+    image: apache/kafka:3.9.1
+    ports:
+      - "29092:29092"   # 노트북에서 붙을 때는 localhost:29092
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,PLAINTEXT_HOST://:29092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+    volumes:
+      - ./samples:/samples:ro
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+    restart: unless-stopped
+
+  kafka-init:
+    image: apache/kafka:3.9.1
+    depends_on:
+      kafka:
+        condition: service_healthy
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        for t in raw.gitlab:3 raw.mattermost:3 events.collab:3 gaps.events:1; do
+          # gaps.events만 파티션 1개: 메시지가 적고, 같은 항목의 정체 생김 -> 닫힘 순서가 지켜져야 한다
+          /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists \
+            --topic $${t%%:*} --partitions $${t##*:} --replication-factor 1 --config retention.ms=604800000
+        done
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --list
+    restart: "no"
+
+  receiver:
+    build: ./pipeline/receiver
+    ports:
+      - "8000:8000"     # 웹훅 받는 곳: /webhooks/gitlab, /webhooks/mattermost
+    environment:
+      KAFKA_BOOTSTRAP: kafka:9092
+      # 토큰은 프로젝트마다 DB projects의 해시와 비교한다 (v0.4, 60초마다 다시 읽음)
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-sotong}
+      POSTGRES_USER: ${POSTGRES_USER:-sotong}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sotong}
+      # 처음 프로젝트의 칸이 비었거나 DB를 못 읽을 때 대신 쓰는 값
+      GITLAB_PROJECT_ID: ${GITLAB_PROJECT_ID:-0}
+      GITLAB_WEBHOOK_TOKEN: ${GITLAB_WEBHOOK_TOKEN}
+      MM_OUTGOING_TOKEN: ${MM_OUTGOING_TOKEN}
+    volumes:
+      - receiver-buffer:/data   # Kafka가 죽었을 때 쌓는 파일
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_started   # healthy를 안 기다린다: DB가 늦어도 .env 프로젝트 웹훅은 받아야 한다
+    restart: unless-stopped
+
+  # 실제 GitLab·MM 웹훅을 노트북으로 받기 위한 고정 공개 URL (ngrok 무료 고정 도메인)
+  # 기본 실행에는 안 뜨고, 필요할 때만: docker compose --profile tunnel up -d tunnel
+  # 주소가 고정이라 GitLab·MM 웹훅은 한 번만 등록하면 된다
+  # (12/8 Cloudflare 임시 터널은 주소가 죽어서 웹훅 6건을 놓쳤다 → 교체)
+  # 12/23: frontend(nginx)로 받는다. /webhooks/는 receiver로, 나머지는 대시보드로 가서
+  # 다른 PC의 브라우저에서도 https://<NGROK_DOMAIN>로 대시보드를 열 수 있다 (발표 시연)
+  tunnel:
+    image: ngrok/ngrok:latest
+    command: http --url=${NGROK_DOMAIN} --log=stdout frontend:80
+    environment:
+      NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN}
+    depends_on:
+      - frontend
+      - receiver
+    profiles: ["tunnel"]
+    restart: unless-stopped
+
+  normalizer:
+    build: ./pipeline/normalizer
+    environment:
+      KAFKA_BOOTSTRAP: kafka:9092
+      GITLAB_PROJECT_ID: ${GITLAB_PROJECT_ID:-0}   # 처음 프로젝트 (MM 채널·tick은 DB projects에서, v0.4)
+      MEMBERS_PATH: /config/members.json   # POSTGRES_HOST가 없을 때만 씀
+      TICK_SECONDS: 60
+      # 팀원 표를 DB members에서 읽고 60초마다 다시 읽는다 (설정 화면에서 고친 값 반영)
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-sotong}
+      POSTGRES_USER: ${POSTGRES_USER:-sotong}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sotong}
+    volumes:
+      - ./config:/config:ro
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # 웹훅이 아예 안 온 구간(노트북 꺼짐 · 터널 끊김)을 GitLab API로 메운다. up에는 안 뜨고 필요할 때 한 번:
+  #   docker compose run --rm backfill --since 12h [--dry-run]
+  backfill:
+    build: ./pipeline/backfill
+    environment:
+      KAFKA_BOOTSTRAP: kafka:9092
+      GITLAB_BASE_URL: ${GITLAB_BASE_URL:-https://lab.ssafy.com}
+      GITLAB_PROJECT_ID: ${GITLAB_PROJECT_ID:-0}
+      GITLAB_PROJECT_PATH: ${GITLAB_PROJECT_PATH:-tjdgus1947/final-pjt}
+      GITLAB_API_TOKEN: ${GITLAB_API_TOKEN:-}
+      # 활성 프로젝트마다 그 행의 API 토큰을 풀어서 돈다 (v0.4, pipeline/backfill/projects.py)
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-sotong}
+      POSTGRES_USER: ${POSTGRES_USER:-sotong}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sotong}
+      SECRETS_ENCRYPTION_KEY: ${SECRETS_ENCRYPTION_KEY:-}
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+    profiles: ["tools"]
+    restart: "no"
+
+  jobmanager:
+    build: ./pipeline/detector
+    image: sotong-flink:2.2
+    command: jobmanager
+    ports:
+      - "8082:8081"     # Flink 웹 UI (8081은 다른 과제가 쓰는 중이라 8082)
+    environment:
+      CONFIG_DIR: /config
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: jobmanager
+        execution.checkpointing.interval: 60s
+    volumes:
+      - ./pipeline/detector:/opt/flink/usrlib
+      - ./config:/config:ro     # DB 없이 돌릴 때만 씀 (POSTGRES_HOST가 있으면 설정은 DB에서 읽는다)
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  taskmanager:
+    build: ./pipeline/detector
+    image: sotong-flink:2.2
+    command: taskmanager
+    environment:
+      CONFIG_DIR: /config
+      # 감지 잡의 파이썬 연산자는 TaskManager에서 돈다 -> DB 접속 정보는 여기에만 있으면 된다
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-sotong}
+      POSTGRES_USER: ${POSTGRES_USER:-sotong}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sotong}
+      # 논의 문서(docs) 가공: 키워드는 ES nori, 임베딩은 GMS. 비어 있으면 그 부분만 건너뛴다 (docs.py)
+      ES_URL: http://elasticsearch:9200
+      GMS_KEY: ${GMS_KEY:-}
+      GMS_BASE_URL: ${GMS_BASE_URL:-https://gms.ssafy.io/gmsapi/api.openai.com/v1}
+      EMBED_MODEL: ${EMBED_MODEL:-text-embedding-3-small}
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: jobmanager
+        taskmanager.numberOfTaskSlots: 2
+    volumes:
+      - ./pipeline/detector:/opt/flink/usrlib
+      - ./config:/config:ro
+    depends_on:
+      jobmanager:
+        condition: service_started
+      postgres:
+        condition: service_healthy
+      db-schema:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  # 감지 잡 감시: 30초마다 detector 잡이 RUNNING인지 보고, 없으면 제출한다.
+  # jobmanager가 재시작되면 잡이 사라지는데(HA 없음), 이 서비스가 다시 올려준다.
+  # 주의: 다시 올린 잡은 Kafka 오프셋은 이어 읽지만 Flink 상태(대기 중 항목·타이머)는 비어서 시작한다.
+  detector-submit:
+    image: sotong-flink:2.2
+    entrypoint: ["bash", "-c"]
+    command:
+      - |
+        while true; do
+          if ! flink list -m jobmanager:8081 > /tmp/jobs 2>&1; then
+            echo "jobmanager 대기 중"
+          elif grep -q ": detector (RUNNING)" /tmp/jobs; then
+            :
+          elif grep -q ": detector (" /tmp/jobs; then
+            echo "detector 잡이 시작 중이거나 재시작 중"; grep ": detector (" /tmp/jobs
+          else
+            echo "detector 잡 없음 -> 제출"
+            flink run -m jobmanager:8081 -d -py /opt/flink/usrlib/detector.py --mode kafka
+          fi
+          sleep 30
+        done
+    environment:
+      CONFIG_DIR: /config
+    volumes:
+      - ./pipeline/detector:/opt/flink/usrlib
+      - ./config:/config:ro
+    depends_on:
+      - jobmanager
+      - taskmanager
+    restart: unless-stopped
+
+  postgres:
+    build: ./infra/postgres          # postgres:17-alpine + pgvector (임베딩·유사도 추천)
+    image: sotong-postgres:17-pgvector
+    ports:
+      - "${PG_HOST_PORT:-5432}:5432"     # 노트북에서 DB 툴로 볼 때. 5432를 다른 Postgres가 쓰고 있으면 .env에 PG_HOST_PORT=5433
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sotong}
+      POSTGRES_USER: ${POSTGRES_USER:-sotong}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sotong}
+      TZ: UTC
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  # 파이프라인 테이블(docs·추천·일 집계·단계별 건수) 만들기. up 할 때마다 돌고, 이미 있으면 그냥 끝난다
+  # Django는 이 테이블들을 읽기만 한다 (managed = False, 명세 F1309)
+  db-schema:
+    image: sotong-postgres:17-pgvector
+    entrypoint: ["sh", "-c", "psql -v ON_ERROR_STOP=1 -q -f /sql/schema.sql && echo 'schema ok'"]
+    environment:
+      PGHOST: postgres
+      PGDATABASE: ${POSTGRES_DB:-sotong}
+      PGUSER: ${POSTGRES_USER:-sotong}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-sotong}
+    volumes:
+      - ./pipeline/sql:/sql:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  # Django API. 처음 한 번: docker compose exec backend python manage.py load_config --password <비번>
+  backend:
+    build: ./backend
+    ports:
+      - "8001:8000"     # 8000은 receiver
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-sotong}
+      POSTGRES_USER: ${POSTGRES_USER:-sotong}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sotong}
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY}
+      # 터널(https://<NGROK_DOMAIN>)로 다른 PC에서 대시보드를 열 때도 받는다 (발표 시연)
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,backend,${NGROK_DOMAIN:-localhost}
+      DJANGO_CSRF_TRUSTED_ORIGINS: http://localhost:3000,http://localhost:5173,https://${NGROK_DOMAIN:-localhost}   # compose 대시보드, npm run dev, 터널
+      GITLAB_BASE_URL: ${GITLAB_BASE_URL:-https://lab.ssafy.com}
+      GITLAB_PROJECT_ID: ${GITLAB_PROJECT_ID:-0}
+      GITLAB_PROJECT_PATH: ${GITLAB_PROJECT_PATH:-tjdgus1947/final-pjt}
+      CONFIG_DIR: /config
+      GITLAB_API_TOKEN: ${GITLAB_API_TOKEN:-}  # 팀 현황 MVP 진행 막대 (마일스톤 조회, read_api)
+      # 처음 프로젝트의 비밀 값·MM 채널. load_config가 projects 행에 넣는다 (ADR-002. 두 번째부터는 /admin)
+      GITLAB_WEBHOOK_TOKEN: ${GITLAB_WEBHOOK_TOKEN:-}
+      MM_OUTGOING_TOKEN: ${MM_OUTGOING_TOKEN:-}
+      MM_INCOMING_WEBHOOK_URL: ${MM_INCOMING_WEBHOOK_URL:-}
+      MM_CHANNEL_ID: ${MM_CHANNEL_ID:-}
+      MM_CHANNEL_NAME: ${MM_CHANNEL_NAME:-}
+      SECRETS_ENCRYPTION_KEY: ${SECRETS_ENCRYPTION_KEY:-}  # projects의 API 토큰·Incoming URL 암호화 (Fernet)
+      GMS_KEY: ${GMS_KEY:-}                    # MR 메시지 작성(AI)
+      ES_URL: http://elasticsearch:9200        # 현황 검색 · 파이프라인 상태
+      GMS_BASE_URL: ${GMS_BASE_URL:-https://gms.ssafy.io/gmsapi/api.openai.com/v1}
+      LLM_MODEL: ${LLM_MODEL:-gpt-5.4-mini}
+    volumes:
+      - ./config:/config:ro     # load_config가 읽는 팀원·규칙·기준값 초깃값
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # 대시보드 (Vue 빌드 + nginx). http://localhost:3000. 화면을 고치면서 볼 때는 frontend에서 npm run dev (5173)
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  # 알림 서비스: gaps.events → MM 팀 채널 (정체·닫힘 알림). 백엔드와 같은 이미지, 다른 명령
+  # 실패한 알림 다시 보내기: docker compose exec notifier python manage.py retry_notifications
+  notifier:
+    build: ./backend
+    command: python manage.py run_notifier
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-sotong}
+      POSTGRES_USER: ${POSTGRES_USER:-sotong}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sotong}
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY}
+      GITLAB_BASE_URL: ${GITLAB_BASE_URL:-https://lab.ssafy.com}
+      GITLAB_PROJECT_PATH: ${GITLAB_PROJECT_PATH:-tjdgus1947/final-pjt}
+      KAFKA_BOOTSTRAP: kafka:9092
+      MM_INCOMING_WEBHOOK_URL: ${MM_INCOMING_WEBHOOK_URL:-}  # 처음 프로젝트 채널 (projects 행에 URL이 없을 때)
+      GITLAB_PROJECT_ID: ${GITLAB_PROJECT_ID:-0}
+      SECRETS_ENCRYPTION_KEY: ${SECRETS_ENCRYPTION_KEY:-}    # 프로젝트마다 Incoming URL을 풀어 그 채널로 보낸다
+      FRONTEND_BASE_URL: ${FRONTEND_BASE_URL:-}             # [대시보드에서 답하기] 링크
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      backend:
+        condition: service_started   # 마이그레이션은 backend가 한다. 테이블이 없으면 재시작하며 기다림
+    restart: unless-stopped
+
+  # ---------- 배치 · 검색 · 장기 보관 (명세 F1304~F1307) ----------
+
+  # 검색 (nori 한국어 형태소 분석). http://localhost:9200
+  elasticsearch:
+    build: ./infra/elasticsearch
+    image: sotong-es:8.17-nori
+    ports:
+      - "9200:9200"
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: -Xms512m -Xmx512m
+    volumes:
+      - es-data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs 'http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s' > /dev/null"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+    restart: unless-stopped
+
+  # 장기 보관: 하루치 원본을 날짜 파티션으로. NameNode 웹 UI http://localhost:9870
+  namenode:
+    image: apache/hadoop:3.4.1
+    hostname: namenode
+    user: root
+    command: ["hdfs", "namenode"]
+    ports:
+      - "9870:9870"
+    env_file: ./infra/hadoop/hadoop.env
+    environment:
+      ENSURE_NAMENODE_DIR: /hadoop/dfs/name   # 이 폴더가 없을 때(처음)만 포맷한다
+    volumes:
+      - hdfs-name:/hadoop/dfs
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:9870/ > /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  datanode:
+    image: apache/hadoop:3.4.1
+    hostname: datanode
+    user: root
+    command: ["hdfs", "datanode"]
+    env_file: ./infra/hadoop/hadoop.env
+    volumes:
+      - hdfs-data:/hadoop/dfs
+    depends_on:
+      namenode:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # 처음 한 번: airflow DB·관리자 계정 만들기 (up 할 때마다 돌지만 이미 있으면 그냥 끝난다)
+  airflow-init:
+    build: ./airflow
+    image: sotong-airflow:2.10
+    entrypoint: ["bash", "/opt/airflow/init.sh"]
+    environment: &airflow-env
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER:-sotong}:${POSTGRES_PASSWORD:-sotong}@postgres:5432/airflow
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DEFAULT_TIMEZONE: Asia/Seoul       # 일 집계는 서울 날짜 기준 (명세 F1304)
+      AIRFLOW__WEBSERVER__DEFAULT_UI_TIMEZONE: Asia/Seoul
+      AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW_SECRET_KEY:-sotong-airflow}
+      AIRFLOW_ADMIN_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD:-}
+      # DAG 작업이 쓰는 접속 정보
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-sotong}
+      POSTGRES_USER: ${POSTGRES_USER:-sotong}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sotong}
+      KAFKA_BOOTSTRAP: kafka:9092
+      ES_URL: http://elasticsearch:9200
+      HDFS_URL: hdfs://namenode:8020
+      HADOOP_USER_NAME: airflow
+      GITLAB_BASE_URL: ${GITLAB_BASE_URL:-https://lab.ssafy.com}
+      GITLAB_PROJECT_ID: ${GITLAB_PROJECT_ID:-0}
+      GITLAB_PROJECT_PATH: ${GITLAB_PROJECT_PATH:-tjdgus1947/final-pjt}
+      GITLAB_API_TOKEN: ${GITLAB_API_TOKEN:-}
+      SECRETS_ENCRYPTION_KEY: ${SECRETS_ENCRYPTION_KEY:-}  # 주기 수집이 프로젝트마다 API 토큰을 푼다 (v0.4)
+      GMS_KEY: ${GMS_KEY:-}
+      GMS_BASE_URL: ${GMS_BASE_URL:-https://gms.ssafy.io/gmsapi/api.openai.com/v1}
+    volumes: &airflow-volumes
+      - ./airflow/dags:/opt/airflow/dags
+      - ./spark/jobs:/opt/spark-jobs
+      - ./pipeline/backfill:/opt/pipeline/backfill:ro   # 주기 수집 DAG가 백필 코드를 그대로 쓴다
+      - ./pipeline/detector:/opt/pipeline/detector:ro   # 임베딩 다시 만들기 DAG가 docs.py를 그대로 쓴다
+      - airflow-logs:/opt/airflow/logs
+      - ./airflow/init.sh:/opt/airflow/init.sh:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  # 워크플로: 주기 수집 · HDFS 적재 · Spark 일 집계 · 검색 색인 · 추천 계산. 웹 UI http://localhost:8090 (admin)
+  # 메모리를 아끼려고 webserver·scheduler·triggerer를 한 컨테이너(standalone)로 돌린다
+  airflow:
+    build: ./airflow
+    image: sotong-airflow:2.10
+    command: bash -c "rm -f /opt/airflow/airflow-webserver*.pid && exec airflow standalone"
+    ports:
+      - "8090:8080"
+    environment: *airflow-env
+    volumes: *airflow-volumes
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+      db-schema:
+        condition: service_completed_successfully
+      elasticsearch:
+        condition: service_healthy
+      namenode:
+        condition: service_healthy
+      datanode:                      # 없으면 namenode가 safe mode라 HDFS에 못 쓴다
+        condition: service_started
+      kafka-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:8080/health > /dev/null"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  receiver-buffer:
+  postgres-data:
+  es-data:
+  hdfs-name:
+  hdfs-data:
+  airflow-logs:

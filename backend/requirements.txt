@@ -1,0 +1,10 @@
+Django>=5.2,<5.3
+djangorestframework>=3.16,<3.17
+drf-spectacular>=0.28,<0.29
+psycopg[binary]>=3.2,<3.3
+gunicorn>=23,<24
+pytest>=8,<9
+pytest-django>=4.9,<5
+confluent-kafka==2.16.2
+cryptography>=44,<47  # projects 비밀 값 암호화 (Fernet, ADR-002)
+whitenoise>=6.8,<7  # 관리자 화면(/admin) CSS를 gunicorn에서 바로 준다

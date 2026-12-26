@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -5 33 32">
+  <rect x="-1" y="-5" width="33" height="32" rx="8" fill="#fff"/>
+  <defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="3.5" x2="27.5" y1="0" y2="0">
+    <stop offset="0" stop-color="#b98fb3"/><stop offset=".5" stop-color="#545250"/><stop offset="1" stop-color="#6fa1a4"/></linearGradient></defs>
+  <path d="M3.50 11.00 L3.90 10.96 L4.30 10.79 L4.70 10.49 L5.10 10.10 L5.50 9.72 L5.90 9.44 L6.30 9.37 L6.70 9.58 L7.10 10.13 L7.50 11.00 L7.90 12.12 L8.30 13.37 L8.70 14.60 L9.10 15.61 L9.50 16.23 L9.90 16.33 L10.30 15.83 L10.70 14.71 L11.10 13.05 L11.50 11.00 L11.90 8.77 L12.30 6.60 L12.70 4.75 L13.10 3.46 L13.50 2.90 L13.90 3.16 L14.30 4.24 L14.70 6.04 L15.10 8.38 L15.50 11.00 L15.90 13.62 L16.30 15.96 L16.70 17.76 L17.10 18.84 L17.50 19.10 L17.90 18.54 L18.30 17.25 L18.70 15.40 L19.10 13.23 L19.50 11.00 L19.90 8.95 L20.30 7.29 L20.70 6.17 L21.10 5.67 L21.50 5.77 L21.90 6.39 L22.30 7.40 L22.70 8.63 L23.10 9.88 L23.50 11.00 L23.90 11.87 L24.30 12.42 L24.70 12.63 L25.10 12.56 L25.50 12.28 L25.90 11.90 L26.30 11.51 L26.70 11.21 L27.10 11.04 L27.50 11.00" fill="none" stroke="url(#g)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="3.5" cy="11" r="3" fill="#b98fb3"/><circle cx="27.5" cy="11" r="3" fill="#6fa1a4"/>
+</svg>

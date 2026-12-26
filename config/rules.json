@@ -1,0 +1,52 @@
+[
+  {
+    "id": 1,
+    "patterns": ["docs/openapi.json"],
+    "subtype": "api_breaking",
+    "notify_roles": ["frontend"],
+    "notify_all": false,
+    "include_recent_worker": true,
+    "notice_text": "API 응답이 바뀌었어요. 프론트 확인이 필요해요",
+    "enabled": true
+  },
+  {
+    "id": 2,
+    "patterns": ["**/migrations/*.py"],
+    "subtype": "db_migration",
+    "notify_roles": [],
+    "notify_all": true,
+    "include_recent_worker": false,
+    "notice_text": "pull 후 migrate 필요",
+    "enabled": true
+  },
+  {
+    "id": 3,
+    "patterns": ["docker-compose.yml", "**/requirements.txt", "**/package.json"],
+    "subtype": "dependency",
+    "notify_roles": [],
+    "notify_all": true,
+    "include_recent_worker": false,
+    "notice_text": "pull 후 다시 빌드 필요",
+    "enabled": true
+  },
+  {
+    "id": 4,
+    "patterns": [".env.example"],
+    "subtype": "env",
+    "notify_roles": [],
+    "notify_all": true,
+    "include_recent_worker": false,
+    "notice_text": "새 환경변수 설정 필요",
+    "enabled": true
+  },
+  {
+    "id": 5,
+    "patterns": ["backend/**/models.py"],
+    "subtype": "model",
+    "notify_roles": [],
+    "notify_all": false,
+    "include_recent_worker": true,
+    "notice_text": "모델 필드 변경 확인 필요",
+    "enabled": true
+  }
+]

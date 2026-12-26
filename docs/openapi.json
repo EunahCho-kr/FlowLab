@@ -1,0 +1,3941 @@
+{
+    "openapi": "3.0.3",
+    "info": {
+        "title": "FlowLab API",
+        "version": "0.4.0"
+    },
+    "paths": {
+        "/api/auth/csrf": {
+            "get": {
+                "operationId": "auth_csrf_retrieve",
+                "tags": [
+                    "auth"
+                ],
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/auth/login": {
+            "post": {
+                "operationId": "auth_login_create",
+                "tags": [
+                    "auth"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Login"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Login"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Login"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MemberEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/auth/logout": {
+            "post": {
+                "operationId": "auth_logout_create",
+                "tags": [
+                    "auth"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/items/{item_id}": {
+            "get": {
+                "operationId": "items_retrieve",
+                "description": "닫힌 항목도 연다 (MM 링크로 들어오는 경우). 헤더가 아니라 항목의 프로젝트로 권한을 본다.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "item_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "items"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ItemDetail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/items/{item_id}/similar": {
+            "get": {
+                "operationId": "items_similar_retrieve",
+                "description": "항목 상세 \"비슷한 이전 논의\".\n12/20: 여는 순간 ES로 단어가 겹치는 문서를 바로 찾고(키워드), Airflow가 5분마다 계산하는 임베딩 순위와 합친다.\n질문한 사람이 보고 있으면, 추천마다 GitLab에 붙여 넣을 \"해결했어요\" 답글 문구를 같이 준다 (판정규칙 v2.2).",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "item_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "items"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Similar"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "description": "없는 항목 (not_found)"
+                    }
+                }
+            }
+        },
+        "/api/me": {
+            "get": {
+                "operationId": "me_retrieve",
+                "tags": [
+                    "me"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MemberEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/me/items": {
+            "get": {
+                "operationId": "me_items_retrieve",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Project-Id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "고른 프로젝트(GitLab 프로젝트 ID). 없으면 기본 프로젝트 (API 명세 1장)"
+                    },
+                    {
+                        "in": "query",
+                        "name": "group",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "comment",
+                                "issue",
+                                "merge",
+                                "review"
+                            ]
+                        }
+                    }
+                ],
+                "tags": [
+                    "me"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MeItems"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/mr-writer/branches": {
+            "get": {
+                "operationId": "mr_writer_branches_retrieve",
+                "description": "push가 감지된 내 브랜치 (최근 push 순). 나의 현황 배너도 이 값을 쓴다.",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Project-Id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "고른 프로젝트(GitLab 프로젝트 ID). 없으면 기본 프로젝트 (API 명세 1장)"
+                    }
+                ],
+                "tags": [
+                    "mr-writer"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BranchList"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/mr-writer/branches/{branch}/pushes": {
+            "get": {
+                "operationId": "mr_writer_branches_pushes_retrieve",
+                "description": "브랜치 하나에 쌓인 push 목록 (1단계 화면). {branch}는 URL 인코딩해서 온다(feature%2F18-login-form).",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Project-Id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "고른 프로젝트(GitLab 프로젝트 ID). 없으면 기본 프로젝트 (API 명세 1장)"
+                    },
+                    {
+                        "in": "path",
+                        "name": "branch",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "mr-writer"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BranchPushes"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/mr-writer/drafts": {
+            "get": {
+                "operationId": "mr_writer_drafts_retrieve",
+                "description": "POST: [MR 메시지 만들기]·[다시 만들기] (LLM을 부름). GET: 마지막 초안 다시 보기.\nPATCH: [임시저장]. GET·PATCH는 LLM을 안 부른다.",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Project-Id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "고른 프로젝트(GitLab 프로젝트 ID). 없으면 기본 프로젝트 (API 명세 1장)"
+                    },
+                    {
+                        "in": "query",
+                        "name": "branch",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "소스 브랜치",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "mr-writer"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StoredDraft"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "post": {
+                "operationId": "mr_writer_drafts_create",
+                "description": "POST: [MR 메시지 만들기]·[다시 만들기] (LLM을 부름). GET: 마지막 초안 다시 보기.\nPATCH: [임시저장]. GET·PATCH는 LLM을 안 부른다.",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Project-Id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "고른 프로젝트(GitLab 프로젝트 ID). 없으면 기본 프로젝트 (API 명세 1장)"
+                    }
+                ],
+                "tags": [
+                    "mr-writer"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DraftRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DraftRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DraftRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Draft"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "mr_writer_drafts_partial_update",
+                "description": "[임시저장]: 내 마지막 초안의 제목·본문을 화면에서 고친 내용으로 바꾼다. [다시 만들기]도 이걸 고쳐 쓴다.",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Project-Id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "고른 프로젝트(GitLab 프로젝트 ID). 없으면 기본 프로젝트 (API 명세 1장)"
+                    }
+                ],
+                "tags": [
+                    "mr-writer"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedDraftSave"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedDraftSave"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedDraftSave"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StoredDraft"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/mr-writer/issues": {
+            "get": {
+                "operationId": "mr_writer_issues_retrieve",
+                "description": "관련 이슈 드롭다운에 쓰는 열린 이슈. GitLab을 못 읽으면 빈 목록.",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Project-Id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "고른 프로젝트(GitLab 프로젝트 ID). 없으면 기본 프로젝트 (API 명세 1장)"
+                    }
+                ],
+                "tags": [
+                    "mr-writer"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OpenIssueList"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/pipeline/status": {
+            "get": {
+                "operationId": "pipeline_status_retrieve",
+                "description": "파이프라인 상태 (F1311): 단계별 건수 · 최신 시각 · 가공이 빈 건수 · 단계별 마지막 실행.\n12/20: 고른 프로젝트(X-Project-Id) 것만 보인다. 프로젝트마다 따로.",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Project-Id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "고른 프로젝트(GitLab 프로젝트 ID). 없으면 기본 프로젝트 (API 명세 1장)"
+                    }
+                ],
+                "tags": [
+                    "pipeline"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PipelineStatus"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/progress/milestones": {
+            "get": {
+                "operationId": "progress_milestones_retrieve",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Project-Id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "고른 프로젝트(GitLab 프로젝트 ID). 없으면 기본 프로젝트 (API 명세 1장)"
+                    }
+                ],
+                "tags": [
+                    "progress"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Milestones"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/projects": {
+            "get": {
+                "operationId": "projects_retrieve",
+                "description": "사이드바 프로젝트 드롭다운 (API 명세 v0.4 4.0): 내가 팀원인 활성 프로젝트. 비밀 값은 넣지 않는다.",
+                "tags": [
+                    "projects"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProjectList"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/schedules": {
+            "get": {
+                "operationId": "schedules_retrieve",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Project-Id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "고른 프로젝트(GitLab 프로젝트 ID). 없으면 기본 프로젝트 (API 명세 1장)"
+                    },
+                    {
+                        "in": "query",
+                        "name": "month",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "YYYY-MM (한국 기준)"
+                    }
+                ],
+                "tags": [
+                    "schedules"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ScheduleList"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "post": {
+                "operationId": "schedules_create",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Project-Id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "고른 프로젝트(GitLab 프로젝트 ID). 없으면 기본 프로젝트 (API 명세 1장)"
+                    }
+                ],
+                "tags": [
+                    "schedules"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Schedule"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Schedule"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Schedule"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Schedule"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/schedules/{schedule_id}": {
+            "put": {
+                "operationId": "schedules_update",
+                "description": "통째로 바꾼다.",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Project-Id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "고른 프로젝트(GitLab 프로젝트 ID). 없으면 기본 프로젝트 (API 명세 1장)"
+                    },
+                    {
+                        "in": "path",
+                        "name": "schedule_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "schedules"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Schedule"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Schedule"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Schedule"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Schedule"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "schedules_destroy",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Project-Id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "고른 프로젝트(GitLab 프로젝트 ID). 없으면 기본 프로젝트 (API 명세 1장)"
+                    },
+                    {
+                        "in": "path",
+                        "name": "schedule_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "schedules"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/search": {
+            "get": {
+                "operationId": "search_retrieve",
+                "description": "현황 화면 검색창: 검색어가 제목·본문에 들어간 항목. 화면은 지금 보고 있는 목록을 이 item_id로 거른다.",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Project-Id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "고른 프로젝트(GitLab 프로젝트 ID). 없으면 기본 프로젝트 (API 명세 1장)"
+                    },
+                    {
+                        "in": "query",
+                        "name": "group",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "comment",
+                                "issue",
+                                "merge",
+                                "review"
+                            ]
+                        },
+                        "description": "종류 4묶음 중 하나로 거르기"
+                    },
+                    {
+                        "in": "query",
+                        "name": "q",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "검색어 (1~100자)",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "search"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Search"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "잘못된 요청 (validation_error)"
+                    },
+                    "503": {
+                        "description": "검색 서버 장애 (search_unavailable)"
+                    }
+                }
+            }
+        },
+        "/api/search/suggest": {
+            "get": {
+                "operationId": "search_suggest_retrieve",
+                "description": "검색창 자동완성 (F1314): 입력한 글자로 시작하는 제목·키워드 후보. 고르면 화면이 그 말로 /api/search를 부른다.",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Project-Id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "고른 프로젝트(GitLab 프로젝트 ID). 없으면 기본 프로젝트 (API 명세 1장)"
+                    },
+                    {
+                        "in": "query",
+                        "name": "q",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "지금까지 입력한 글자 (1~50자)",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "search"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Suggest"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "잘못된 요청 (validation_error)"
+                    },
+                    "503": {
+                        "description": "검색 서버 장애 (search_unavailable)"
+                    }
+                }
+            }
+        },
+        "/api/settings/connections": {
+            "get": {
+                "operationId": "settings_connections_retrieve",
+                "description": "고른 프로젝트의 GitLab · MM 연결 상태와 AI 연결 상태 (읽기 전용). 마지막 수신이 24시간 안이면 ok.\nAI는 GMS 키가 있으면 연결됨 (모든 프로젝트 공통).",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Project-Id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "고른 프로젝트(GitLab 프로젝트 ID). 없으면 기본 프로젝트 (API 명세 1장)"
+                    }
+                ],
+                "tags": [
+                    "settings"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Connections"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/settings/members": {
+            "get": {
+                "operationId": "settings_members_retrieve",
+                "description": "고른 프로젝트의 팀원 (v0.4). 이름·계정은 사람마다 하나라 고치면 모든 프로젝트에 같이 바뀌고,\n역할은 이 프로젝트에서만 바뀐다(project_member_roles, ERD 확인 필요 9).",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Project-Id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "고른 프로젝트(GitLab 프로젝트 ID). 없으면 기본 프로젝트 (API 명세 1장)"
+                    }
+                ],
+                "tags": [
+                    "settings"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MemberSettings"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "put": {
+                "operationId": "settings_members_update",
+                "description": "목록 전체를 바꾼다. member_id 없는 행은 새로 만들어 이 프로젝트에 넣고,\n빠진 팀원은 이 프로젝트에서만 뺀다(다른 프로젝트에서는 그대로, is_active도 그대로).",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Project-Id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "고른 프로젝트(GitLab 프로젝트 ID). 없으면 기본 프로젝트 (API 명세 1장)"
+                    }
+                ],
+                "tags": [
+                    "settings"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MemberSettings"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MemberSettings"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MemberSettings"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MemberSettings"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/settings/mr-writer": {
+            "get": {
+                "operationId": "settings_mr_writer_retrieve",
+                "description": "MR 메시지 작성 설정. 지금은 코드 diff 보내기만 켜고 끌 수 있다. 모든 프로젝트에 같이 적용된다.",
+                "tags": [
+                    "settings"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MrWriterSettings"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "put": {
+                "operationId": "settings_mr_writer_update",
+                "description": "MR 메시지 작성 설정. 지금은 코드 diff 보내기만 켜고 끌 수 있다. 모든 프로젝트에 같이 적용된다.",
+                "tags": [
+                    "settings"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MrWriterSettings"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MrWriterSettings"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MrWriterSettings"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MrWriterSettings"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/settings/notifications": {
+            "get": {
+                "operationId": "settings_notifications_retrieve",
+                "description": "알림 설정은 프로젝트별 (12/22). 고른 프로젝트(X-Project-Id)의 설정을 읽고 쓴다.\n그 프로젝트 팀원만 고를 수 있으니(current_project) 다른 팀 설정은 못 바꾼다.",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Project-Id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "고른 프로젝트(GitLab 프로젝트 ID). 없으면 기본 프로젝트 (API 명세 1장)"
+                    }
+                ],
+                "tags": [
+                    "settings"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotificationSettings"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "put": {
+                "operationId": "settings_notifications_update",
+                "description": "알림 설정은 프로젝트별 (12/22). 고른 프로젝트(X-Project-Id)의 설정을 읽고 쓴다.\n그 프로젝트 팀원만 고를 수 있으니(current_project) 다른 팀 설정은 못 바꾼다.",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Project-Id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "고른 프로젝트(GitLab 프로젝트 ID). 없으면 기본 프로젝트 (API 명세 1장)"
+                    }
+                ],
+                "tags": [
+                    "settings"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/NotificationSettings"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/NotificationSettings"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/NotificationSettings"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotificationSettings"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/settings/thresholds": {
+            "get": {
+                "operationId": "settings_thresholds_retrieve",
+                "description": "바뀐 값은 새로 생기는 항목부터 적용된다(이미 대기 중인 항목의 타이머는 그대로).",
+                "tags": [
+                    "settings"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ThresholdSettings"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "put": {
+                "operationId": "settings_thresholds_update",
+                "description": "바뀐 값은 새로 생기는 항목부터 적용된다(이미 대기 중인 항목의 타이머는 그대로).",
+                "tags": [
+                    "settings"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ThresholdSettings"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ThresholdSettings"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ThresholdSettings"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ThresholdSettings"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/stats/compare": {
+            "get": {
+                "operationId": "stats_compare_retrieve",
+                "description": "기간별 비교 (F1312): 어제까지 N일(이번 기간)과 그 앞 N일(지난 기간)을 daily_stats로 묶어 비교한다.\n빈 날은 0으로 채우고, 기간마다 집계 건수(activity 합)를 원본 events 건수와 대조해서 같이 준다.",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Project-Id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "고른 프로젝트(GitLab 프로젝트 ID). 없으면 기본 프로젝트 (API 명세 1장)"
+                    },
+                    {
+                        "in": "query",
+                        "name": "days",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "기간 길이 (1~15일, 기본 7)"
+                    }
+                ],
+                "tags": [
+                    "stats"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Compare"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "잘못된 요청 (validation_error)"
+                    }
+                }
+            }
+        },
+        "/api/stats/daily": {
+            "get": {
+                "operationId": "stats_daily_retrieve",
+                "description": "팀 소통 일지 (F1304): 어제까지 N일 (서울 날짜). 계산 안 된 날도 0으로 채운다.",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Project-Id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "고른 프로젝트(GitLab 프로젝트 ID). 없으면 기본 프로젝트 (API 명세 1장)"
+                    },
+                    {
+                        "in": "query",
+                        "name": "days",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "어제까지 며칠 (1~31, 기본 7)"
+                    }
+                ],
+                "tags": [
+                    "stats"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DailyStats"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "잘못된 요청 (validation_error)"
+                    }
+                }
+            }
+        },
+        "/api/stats/files": {
+            "get": {
+                "operationId": "stats_files_retrieve",
+                "description": "논의가 몰리는 파일 (F1307): 가장 최근에 계산한 7일.",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Project-Id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "고른 프로젝트(GitLab 프로젝트 ID). 없으면 기본 프로젝트 (API 명세 1장)"
+                    },
+                    {
+                        "in": "query",
+                        "name": "limit",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "파일 몇 개 (1~50, 기본 10)"
+                    }
+                ],
+                "tags": [
+                    "stats"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FileTrends"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "잘못된 요청 (validation_error)"
+                    }
+                }
+            }
+        },
+        "/api/team/items": {
+            "get": {
+                "operationId": "team_items_retrieve",
+                "description": "고른 프로젝트의 팀원마다 지금 그 사람 차례인 것 (받은 것).",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Project-Id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "고른 프로젝트(GitLab 프로젝트 ID). 없으면 기본 프로젝트 (API 명세 1장)"
+                    },
+                    {
+                        "in": "query",
+                        "name": "member_id",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "tags": [
+                    "team"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeamItems"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "AiConnection": {
+                "type": "object",
+                "properties": {
+                    "provider": {
+                        "type": "string"
+                    },
+                    "model": {
+                        "type": "string"
+                    },
+                    "ok": {
+                        "type": "boolean"
+                    },
+                    "tokens_this_week": {
+                        "type": "integer",
+                        "description": "지난 7일 동안 MR 메시지 작성에 쓴 토큰"
+                    }
+                },
+                "required": [
+                    "model",
+                    "ok",
+                    "provider",
+                    "tokens_this_week"
+                ]
+            },
+            "BlankEnum": {
+                "enum": [
+                    ""
+                ]
+            },
+            "Branch": {
+                "type": "object",
+                "properties": {
+                    "branch": {
+                        "type": "string"
+                    },
+                    "push_count": {
+                        "type": "integer"
+                    },
+                    "commit_count": {
+                        "type": "integer"
+                    },
+                    "last_pushed_at": {
+                        "type": "string"
+                    },
+                    "issue": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/Issue"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "mr": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/Mr"
+                            }
+                        ],
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "branch",
+                    "commit_count",
+                    "issue",
+                    "last_pushed_at",
+                    "mr",
+                    "push_count"
+                ]
+            },
+            "BranchList": {
+                "type": "object",
+                "properties": {
+                    "branches": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Branch"
+                        }
+                    }
+                },
+                "required": [
+                    "branches"
+                ]
+            },
+            "BranchPushes": {
+                "type": "object",
+                "properties": {
+                    "branch": {
+                        "type": "string"
+                    },
+                    "issue": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/Issue"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "target_branch": {
+                        "type": "string"
+                    },
+                    "commit_count": {
+                        "type": "integer"
+                    },
+                    "file_count": {
+                        "type": "integer"
+                    },
+                    "pushes": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Push"
+                        }
+                    }
+                },
+                "required": [
+                    "branch",
+                    "commit_count",
+                    "file_count",
+                    "issue",
+                    "pushes",
+                    "target_branch"
+                ]
+            },
+            "Change": {
+                "type": "object",
+                "properties": {
+                    "current": {
+                        "type": "integer"
+                    },
+                    "previous": {
+                        "type": "integer"
+                    },
+                    "diff": {
+                        "type": "integer"
+                    },
+                    "rate": {
+                        "type": "number",
+                        "format": "double",
+                        "nullable": true,
+                        "description": "증감률 %. 지난 기간이 0이면 null"
+                    }
+                },
+                "required": [
+                    "current",
+                    "diff",
+                    "previous",
+                    "rate"
+                ]
+            },
+            "Check": {
+                "type": "object",
+                "properties": {
+                    "ok": {
+                        "type": "boolean",
+                        "description": "기간 집계 건수 == 원본 events 건수"
+                    },
+                    "aggregated": {
+                        "type": "integer"
+                    },
+                    "source": {
+                        "type": "integer"
+                    },
+                    "mismatch_days": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Mismatch"
+                        },
+                        "description": "다시 집계해야 할 날짜"
+                    }
+                },
+                "required": [
+                    "aggregated",
+                    "mismatch_days",
+                    "ok",
+                    "source"
+                ]
+            },
+            "CloseCondition": {
+                "type": "object",
+                "properties": {
+                    "text": {
+                        "type": "string"
+                    },
+                    "met": {
+                        "type": "boolean"
+                    },
+                    "at": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "at",
+                    "met",
+                    "text"
+                ]
+            },
+            "ClosedItem": {
+                "type": "object",
+                "properties": {
+                    "item_id": {
+                        "type": "integer"
+                    },
+                    "kind": {
+                        "$ref": "#/components/schemas/KindEnum"
+                    },
+                    "group": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/GroupEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "title": {
+                        "type": "string",
+                        "maxLength": 300
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/StatusEnum"
+                    },
+                    "resolution": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/Resolution"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "resolved_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "closed_text": {
+                        "type": "string",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "closed_text",
+                    "group",
+                    "item_id",
+                    "kind",
+                    "resolution",
+                    "resolved_at",
+                    "status",
+                    "title"
+                ]
+            },
+            "Commit": {
+                "type": "object",
+                "properties": {
+                    "sha": {
+                        "type": "string"
+                    },
+                    "message": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "message",
+                    "sha"
+                ]
+            },
+            "Compare": {
+                "type": "object",
+                "properties": {
+                    "days": {
+                        "type": "integer"
+                    },
+                    "current": {
+                        "$ref": "#/components/schemas/Period"
+                    },
+                    "previous": {
+                        "$ref": "#/components/schemas/Period"
+                    },
+                    "change": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "$ref": "#/components/schemas/Change"
+                        },
+                        "description": "opened · resolved · dismissed · gaps · activity"
+                    }
+                },
+                "required": [
+                    "change",
+                    "current",
+                    "days",
+                    "previous"
+                ]
+            },
+            "Connections": {
+                "type": "object",
+                "properties": {
+                    "gitlab": {
+                        "$ref": "#/components/schemas/GitLabConnection"
+                    },
+                    "mattermost": {
+                        "$ref": "#/components/schemas/MattermostConnection"
+                    },
+                    "ai": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/AiConnection"
+                            }
+                        ],
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "ai",
+                    "gitlab",
+                    "mattermost"
+                ]
+            },
+            "DailyStats": {
+                "type": "object",
+                "properties": {
+                    "start": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "end": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "kinds": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "days": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DayStat"
+                        }
+                    }
+                },
+                "required": [
+                    "days",
+                    "end",
+                    "kinds",
+                    "start"
+                ]
+            },
+            "DayStat": {
+                "type": "object",
+                "properties": {
+                    "day": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "computed": {
+                        "type": "boolean",
+                        "description": "false면 아직 계산 안 된 날 (숫자는 0)"
+                    },
+                    "opened": {
+                        "type": "integer"
+                    },
+                    "resolved": {
+                        "type": "integer"
+                    },
+                    "dismissed": {
+                        "type": "integer"
+                    },
+                    "gaps": {
+                        "type": "integer"
+                    },
+                    "activity": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "integer"
+                        },
+                        "description": "그날 이벤트 종류별 건수"
+                    },
+                    "by_kind": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "object",
+                            "additionalProperties": {}
+                        },
+                        "description": "종류별 {opened, resolved, dismissed, gaps, median_resolve_minutes}"
+                    }
+                },
+                "required": [
+                    "activity",
+                    "by_kind",
+                    "computed",
+                    "day",
+                    "dismissed",
+                    "gaps",
+                    "opened",
+                    "resolved"
+                ]
+            },
+            "Detail": {
+                "type": "object",
+                "properties": {
+                    "turn": {
+                        "$ref": "#/components/schemas/Turn"
+                    },
+                    "close_conditions": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CloseCondition"
+                        }
+                    },
+                    "close_note": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "thread": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/Thread"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "mr_comments": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MrComment"
+                        }
+                    },
+                    "history": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/History"
+                        }
+                    }
+                },
+                "required": [
+                    "close_conditions",
+                    "close_note",
+                    "history",
+                    "mr_comments",
+                    "thread",
+                    "turn"
+                ]
+            },
+            "DocKindEnum": {
+                "enum": [
+                    "thread",
+                    "mr",
+                    "issue",
+                    "mm"
+                ],
+                "type": "string",
+                "description": "* `thread` - thread\n* `mr` - mr\n* `issue` - issue\n* `mm` - mm"
+            },
+            "Draft": {
+                "type": "object",
+                "properties": {
+                    "branch": {
+                        "type": "string"
+                    },
+                    "target_branch": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "body": {
+                        "type": "string"
+                    },
+                    "sources": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Source"
+                        }
+                    },
+                    "based_on_pushes": {
+                        "type": "integer"
+                    },
+                    "sent_diff": {
+                        "type": "boolean",
+                        "description": "이 초안을 만들 때 코드 diff를 AI에 보냈는지"
+                    },
+                    "past_mrs": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PastMr"
+                        },
+                        "description": "검색이 찾아 AI에 보낸 비슷한 지난 MR (머지된 것). 인용됐으면 sources refs.mr에도 있다"
+                    },
+                    "suggested_issue": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/Issue"
+                            }
+                        ],
+                        "nullable": true,
+                        "description": "AI가 열린 이슈 중에서 추천한 관련 이슈. 본문에는 안 넣는다"
+                    },
+                    "created_at": {
+                        "type": "string"
+                    },
+                    "gitlab_new_mr_url": {
+                        "type": "string"
+                    },
+                    "open_mr": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/OpenMr"
+                            }
+                        ],
+                        "nullable": true,
+                        "description": "이 브랜치로 이미 열려 있는 MR. 있으면 화면이 새 MR 대신 여기로 보낸다"
+                    }
+                },
+                "required": [
+                    "based_on_pushes",
+                    "body",
+                    "branch",
+                    "created_at",
+                    "gitlab_new_mr_url",
+                    "open_mr",
+                    "past_mrs",
+                    "sent_diff",
+                    "sources",
+                    "suggested_issue",
+                    "target_branch",
+                    "title"
+                ]
+            },
+            "DraftRequest": {
+                "type": "object",
+                "properties": {
+                    "branch": {
+                        "type": "string",
+                        "maxLength": 200
+                    },
+                    "issue_iid": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "nullable": true,
+                        "description": "화면에서 고른 관련 이슈. 칸이 없으면 브랜치 이름의 이슈 번호를 쓰고, null이면 이슈 없이 만든다(선택 안 함)"
+                    }
+                },
+                "required": [
+                    "branch"
+                ]
+            },
+            "FileDay": {
+                "type": "object",
+                "properties": {
+                    "day": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "commits": {
+                        "type": "integer"
+                    },
+                    "code_comments": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "code_comments",
+                    "commits",
+                    "day"
+                ]
+            },
+            "FileTrend": {
+                "type": "object",
+                "properties": {
+                    "path": {
+                        "type": "string"
+                    },
+                    "commits": {
+                        "type": "integer"
+                    },
+                    "code_comments": {
+                        "type": "integer"
+                    },
+                    "authors": {
+                        "type": "integer"
+                    },
+                    "score": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "daily": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FileDay"
+                        }
+                    }
+                },
+                "required": [
+                    "authors",
+                    "code_comments",
+                    "commits",
+                    "daily",
+                    "path",
+                    "score"
+                ]
+            },
+            "FileTrends": {
+                "type": "object",
+                "properties": {
+                    "end_day": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "files": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FileTrend"
+                        }
+                    }
+                },
+                "required": [
+                    "end_day",
+                    "files"
+                ]
+            },
+            "GitLabConnection": {
+                "type": "object",
+                "properties": {
+                    "project_path": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "web_url": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "last_event_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "ok": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "last_event_at",
+                    "ok",
+                    "project_path",
+                    "web_url"
+                ]
+            },
+            "GroupCounts": {
+                "type": "object",
+                "properties": {
+                    "all": {
+                        "type": "integer"
+                    },
+                    "review": {
+                        "type": "integer"
+                    },
+                    "comment": {
+                        "type": "integer"
+                    },
+                    "merge": {
+                        "type": "integer"
+                    },
+                    "issue": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "all",
+                    "comment",
+                    "issue",
+                    "merge",
+                    "review"
+                ]
+            },
+            "GroupEnum": {
+                "enum": [
+                    "review",
+                    "comment",
+                    "merge",
+                    "issue"
+                ],
+                "type": "string",
+                "description": "* `review` - review\n* `comment` - comment\n* `merge` - merge\n* `issue` - issue"
+            },
+            "History": {
+                "type": "object",
+                "properties": {
+                    "at": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/HistoryTypeEnum"
+                    },
+                    "text": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "at",
+                    "text",
+                    "type"
+                ]
+            },
+            "HistoryTypeEnum": {
+                "enum": [
+                    "detected",
+                    "gap",
+                    "notified",
+                    "resolved",
+                    "dismissed"
+                ],
+                "type": "string",
+                "description": "* `detected` - detected\n* `gap` - gap\n* `notified` - notified\n* `resolved` - resolved\n* `dismissed` - dismissed"
+            },
+            "Issue": {
+                "type": "object",
+                "properties": {
+                    "iid": {
+                        "type": "integer"
+                    },
+                    "title": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "iid",
+                    "title"
+                ]
+            },
+            "Item": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "project_id": {
+                        "type": "integer",
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "format": "int64",
+                        "readOnly": true
+                    },
+                    "kind": {
+                        "$ref": "#/components/schemas/KindEnum"
+                    },
+                    "group": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/GroupEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "subtype": {
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/ItemSubtypeEnum"
+                            },
+                            {
+                                "$ref": "#/components/schemas/BlankEnum"
+                            },
+                            {
+                                "$ref": "#/components/schemas/NullEnum"
+                            }
+                        ]
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/StatusEnum"
+                    },
+                    "title": {
+                        "type": "string",
+                        "maxLength": 300
+                    },
+                    "summary": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "readOnly": true
+                    },
+                    "actor": {
+                        "$ref": "#/components/schemas/MemberSummary"
+                    },
+                    "recipients": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Recipient"
+                        }
+                    },
+                    "target": {
+                        "$ref": "#/components/schemas/Target"
+                    },
+                    "changed_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "opened_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "due_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "gap_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "resolved_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "resolution": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/Resolution"
+                            }
+                        ],
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "go_text": {
+                        "type": "string",
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "todo_text": {
+                        "type": "string",
+                        "nullable": true,
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "actor",
+                    "changed_at",
+                    "due_at",
+                    "gap_at",
+                    "go_text",
+                    "group",
+                    "id",
+                    "kind",
+                    "opened_at",
+                    "project_id",
+                    "recipients",
+                    "resolution",
+                    "resolved_at",
+                    "status",
+                    "summary",
+                    "target",
+                    "title",
+                    "todo_text"
+                ]
+            },
+            "ItemDetail": {
+                "type": "object",
+                "description": "context: viewer, note_ids, thread, mr_comments, notifications (뷰가 미리 만든다).",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "project_id": {
+                        "type": "integer",
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "format": "int64",
+                        "readOnly": true
+                    },
+                    "kind": {
+                        "$ref": "#/components/schemas/KindEnum"
+                    },
+                    "group": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/GroupEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "subtype": {
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/ItemSubtypeEnum"
+                            },
+                            {
+                                "$ref": "#/components/schemas/BlankEnum"
+                            },
+                            {
+                                "$ref": "#/components/schemas/NullEnum"
+                            }
+                        ]
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/StatusEnum"
+                    },
+                    "title": {
+                        "type": "string",
+                        "maxLength": 300
+                    },
+                    "summary": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "readOnly": true
+                    },
+                    "actor": {
+                        "$ref": "#/components/schemas/MemberSummary"
+                    },
+                    "recipients": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Recipient"
+                        }
+                    },
+                    "target": {
+                        "$ref": "#/components/schemas/Target"
+                    },
+                    "changed_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "opened_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "due_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "gap_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "resolved_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "resolution": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/Resolution"
+                            }
+                        ],
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "go_text": {
+                        "type": "string",
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "todo_text": {
+                        "type": "string",
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "detail": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/Detail"
+                            }
+                        ],
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "actor",
+                    "changed_at",
+                    "detail",
+                    "due_at",
+                    "gap_at",
+                    "go_text",
+                    "group",
+                    "id",
+                    "kind",
+                    "opened_at",
+                    "project_id",
+                    "recipients",
+                    "resolution",
+                    "resolved_at",
+                    "status",
+                    "summary",
+                    "target",
+                    "title",
+                    "todo_text"
+                ]
+            },
+            "ItemSubtypeEnum": {
+                "enum": [
+                    "api_breaking",
+                    "api_additive",
+                    "db_migration",
+                    "dependency",
+                    "env",
+                    "model",
+                    "request",
+                    "required",
+                    "question",
+                    "suggestion"
+                ],
+                "type": "string",
+                "description": "* `api_breaking` - API 변경\n* `api_additive` - API 추가\n* `db_migration` - DB 변경\n* `dependency` - 실행 환경\n* `env` - 환경변수\n* `model` - 공통 모델\n* `request` - 리뷰 요청\n* `required` - 필수\n* `question` - 질문\n* `suggestion` - 제안"
+            },
+            "KeyEnum": {
+                "enum": [
+                    "events",
+                    "docs",
+                    "search",
+                    "recommend",
+                    "hdfs"
+                ],
+                "type": "string",
+                "description": "* `events` - events\n* `docs` - docs\n* `search` - search\n* `recommend` - recommend\n* `hdfs` - hdfs"
+            },
+            "KindEnum": {
+                "enum": [
+                    "review",
+                    "comment",
+                    "issue_comment",
+                    "mm",
+                    "merge",
+                    "issue",
+                    "unassigned",
+                    "change"
+                ],
+                "type": "string",
+                "description": "* `review` - 리뷰 요청\n* `comment` - 코멘트 답변\n* `issue_comment` - 이슈 코멘트 답변\n* `mm` - MM 요청\n* `merge` - 머지 대기\n* `issue` - 이슈 처리\n* `unassigned` - 담당자 없음\n* `change` - 리뷰어 필요"
+            },
+            "Login": {
+                "type": "object",
+                "properties": {
+                    "username": {
+                        "type": "string"
+                    },
+                    "password": {
+                        "type": "string",
+                        "writeOnly": true
+                    }
+                },
+                "required": [
+                    "password",
+                    "username"
+                ]
+            },
+            "MattermostConnection": {
+                "type": "object",
+                "properties": {
+                    "channel_name": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "last_event_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "ok": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "channel_name",
+                    "last_event_at",
+                    "ok"
+                ]
+            },
+            "MeCounts": {
+                "type": "object",
+                "properties": {
+                    "received": {
+                        "$ref": "#/components/schemas/GroupCounts"
+                    },
+                    "sent": {
+                        "$ref": "#/components/schemas/GroupCounts"
+                    }
+                },
+                "required": [
+                    "received",
+                    "sent"
+                ]
+            },
+            "MeItems": {
+                "type": "object",
+                "description": "문서용. 응답은 뷰에서 dict로 만든다.",
+                "properties": {
+                    "counts": {
+                        "$ref": "#/components/schemas/MeCounts"
+                    },
+                    "received": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Item"
+                        }
+                    },
+                    "sent": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Item"
+                        }
+                    },
+                    "recently_closed": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ClosedItem"
+                        }
+                    }
+                },
+                "required": [
+                    "counts",
+                    "received",
+                    "recently_closed",
+                    "sent"
+                ]
+            },
+            "MemberEnvelope": {
+                "type": "object",
+                "properties": {
+                    "member": {
+                        "$ref": "#/components/schemas/MemberSummary"
+                    }
+                },
+                "required": [
+                    "member"
+                ]
+            },
+            "MemberSetting": {
+                "type": "object",
+                "properties": {
+                    "member_id": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "name": {
+                        "type": "string",
+                        "maxLength": 50
+                    },
+                    "roles": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "maxLength": 20
+                        }
+                    },
+                    "gitlab_username": {
+                        "type": "string",
+                        "maxLength": 100
+                    },
+                    "mm_username": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 100
+                    },
+                    "owned_paths": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "maxLength": 300
+                        }
+                    },
+                    "is_active": {
+                        "type": "boolean",
+                        "default": true
+                    }
+                },
+                "required": [
+                    "gitlab_username",
+                    "name",
+                    "roles"
+                ]
+            },
+            "MemberSettings": {
+                "type": "object",
+                "properties": {
+                    "members": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MemberSetting"
+                        }
+                    }
+                },
+                "required": [
+                    "members"
+                ]
+            },
+            "MemberSummary": {
+                "type": "object",
+                "description": "공통 객체 Member (API 명세서 2장). roles는 context의 project_id 기준 (v0.4, 없으면 []).",
+                "properties": {
+                    "member_id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "name": {
+                        "type": "string",
+                        "maxLength": 50
+                    },
+                    "roles": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "readOnly": true
+                    },
+                    "mm_username": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 100
+                    }
+                },
+                "required": [
+                    "member_id",
+                    "name",
+                    "roles"
+                ]
+            },
+            "Milestone": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "due_date": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "closed_issues": {
+                        "type": "integer"
+                    },
+                    "total_issues": {
+                        "type": "integer"
+                    },
+                    "web_url": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "closed_issues",
+                    "due_date",
+                    "id",
+                    "title",
+                    "total_issues",
+                    "web_url"
+                ]
+            },
+            "Milestones": {
+                "type": "object",
+                "properties": {
+                    "milestones": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Milestone"
+                        }
+                    },
+                    "primary_milestone_id": {
+                        "type": "integer",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "milestones",
+                    "primary_milestone_id"
+                ]
+            },
+            "Mismatch": {
+                "type": "object",
+                "properties": {
+                    "day": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "computed": {
+                        "type": "boolean"
+                    },
+                    "aggregated": {
+                        "type": "integer"
+                    },
+                    "source": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "aggregated",
+                    "computed",
+                    "day",
+                    "source"
+                ]
+            },
+            "Mr": {
+                "type": "object",
+                "properties": {
+                    "iid": {
+                        "type": "integer"
+                    },
+                    "draft": {
+                        "type": "boolean"
+                    },
+                    "description_empty": {
+                        "type": "boolean",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "description_empty",
+                    "draft",
+                    "iid"
+                ]
+            },
+            "MrComment": {
+                "type": "object",
+                "properties": {
+                    "item_id": {
+                        "type": "integer"
+                    },
+                    "prefix": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "text": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "resolved_at": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "is_this": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "is_this",
+                    "item_id",
+                    "prefix",
+                    "resolved_at",
+                    "status",
+                    "text"
+                ]
+            },
+            "MrWriterSettings": {
+                "type": "object",
+                "description": "send_code_diff만 바꿀 수 있다. 나머지는 코드에 고정된 값을 보여 주기만 한다 (API 명세 4.7).",
+                "properties": {
+                    "template_path": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "title_prefixes": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "readOnly": true
+                    },
+                    "send_commit_messages": {
+                        "type": "boolean",
+                        "readOnly": true
+                    },
+                    "send_file_names": {
+                        "type": "boolean",
+                        "readOnly": true
+                    },
+                    "send_issue_text": {
+                        "type": "boolean",
+                        "readOnly": true
+                    },
+                    "send_previous_draft": {
+                        "type": "boolean",
+                        "readOnly": true
+                    },
+                    "send_code_diff": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "send_commit_messages",
+                    "send_file_names",
+                    "send_issue_text",
+                    "send_previous_draft",
+                    "template_path",
+                    "title_prefixes"
+                ]
+            },
+            "Note": {
+                "type": "object",
+                "properties": {
+                    "author": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/MemberSummary"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "at": {
+                        "type": "string"
+                    },
+                    "body": {
+                        "type": "string"
+                    },
+                    "resolved_mark": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "at",
+                    "author",
+                    "body",
+                    "resolved_mark"
+                ]
+            },
+            "NotificationSettings": {
+                "type": "object",
+                "properties": {
+                    "gap_alert_enabled": {
+                        "type": "boolean"
+                    },
+                    "cc_actor": {
+                        "type": "boolean"
+                    },
+                    "close_alert_enabled": {
+                        "type": "boolean"
+                    },
+                    "quiet_start": {
+                        "type": "string",
+                        "format": "time"
+                    },
+                    "quiet_end": {
+                        "type": "string",
+                        "format": "time"
+                    }
+                },
+                "required": [
+                    "quiet_end",
+                    "quiet_start"
+                ]
+            },
+            "NullEnum": {
+                "enum": [
+                    null
+                ]
+            },
+            "OpenIssueList": {
+                "type": "object",
+                "properties": {
+                    "issues": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Issue"
+                        }
+                    }
+                },
+                "required": [
+                    "issues"
+                ]
+            },
+            "OpenMr": {
+                "type": "object",
+                "properties": {
+                    "iid": {
+                        "type": "integer"
+                    },
+                    "url": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "iid",
+                    "url"
+                ]
+            },
+            "PastMr": {
+                "type": "object",
+                "properties": {
+                    "iid": {
+                        "type": "integer"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "url": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "iid",
+                    "title",
+                    "url"
+                ]
+            },
+            "PatchedDraftSave": {
+                "type": "object",
+                "description": "[임시저장]: 화면에서 고친 제목·본문. 본문은 줄바꿈·들여쓰기까지 그대로 둔다.",
+                "properties": {
+                    "branch": {
+                        "type": "string",
+                        "maxLength": 200
+                    },
+                    "title": {
+                        "type": "string",
+                        "maxLength": 300
+                    },
+                    "body": {
+                        "type": "string"
+                    }
+                }
+            },
+            "Period": {
+                "type": "object",
+                "properties": {
+                    "start": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "end": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "computed_days": {
+                        "type": "integer"
+                    },
+                    "totals": {
+                        "$ref": "#/components/schemas/Totals"
+                    },
+                    "daily": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DayStat"
+                        }
+                    },
+                    "check": {
+                        "$ref": "#/components/schemas/Check"
+                    }
+                },
+                "required": [
+                    "check",
+                    "computed_days",
+                    "daily",
+                    "end",
+                    "start",
+                    "totals"
+                ]
+            },
+            "PipelineStatus": {
+                "type": "object",
+                "properties": {
+                    "stages": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Stage"
+                        }
+                    },
+                    "latest_webhook_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "latest_backfill_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "embedding_missing": {
+                        "type": "integer"
+                    },
+                    "keywords_missing": {
+                        "type": "integer"
+                    },
+                    "search_matches_docs": {
+                        "type": "boolean",
+                        "nullable": true,
+                        "description": "색인 건수 == 문서 건수. 검색 서버가 꺼져 있으면 null"
+                    },
+                    "runs": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Run"
+                        }
+                    }
+                },
+                "required": [
+                    "embedding_missing",
+                    "keywords_missing",
+                    "latest_backfill_at",
+                    "latest_webhook_at",
+                    "runs",
+                    "search_matches_docs",
+                    "stages"
+                ]
+            },
+            "Position": {
+                "type": "object",
+                "properties": {
+                    "file": {
+                        "type": "string"
+                    },
+                    "line": {
+                        "type": "integer",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "file",
+                    "line"
+                ]
+            },
+            "ProjectList": {
+                "type": "object",
+                "description": "GET /api/projects (v0.4). 문서용. 응답은 뷰에서 row()로 만든다.",
+                "properties": {
+                    "default_project_id": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "projects": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ProjectSummary"
+                        }
+                    }
+                },
+                "required": [
+                    "default_project_id",
+                    "projects"
+                ]
+            },
+            "ProjectSummary": {
+                "type": "object",
+                "properties": {
+                    "project_id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string",
+                        "description": "path의 마지막 칸"
+                    },
+                    "path": {
+                        "type": "string"
+                    },
+                    "web_url": {
+                        "type": "string"
+                    },
+                    "mm_channel_name": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "mm_channel_name",
+                    "name",
+                    "path",
+                    "project_id",
+                    "web_url"
+                ]
+            },
+            "Push": {
+                "type": "object",
+                "properties": {
+                    "seq": {
+                        "type": "integer"
+                    },
+                    "pushed_at": {
+                        "type": "string"
+                    },
+                    "commits": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Commit"
+                        }
+                    },
+                    "files": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "commits",
+                    "files",
+                    "pushed_at",
+                    "seq"
+                ]
+            },
+            "ReasonEnum": {
+                "enum": [
+                    "reviewer",
+                    "author",
+                    "assignee",
+                    "mentioned",
+                    "team",
+                    "rule"
+                ],
+                "type": "string",
+                "description": "* `reviewer` - 리뷰어\n* `author` - 작성자\n* `assignee` - 담당자\n* `mentioned` - 멘션됨\n* `team` - 팀 전체\n* `rule` - 규칙 역할"
+            },
+            "Recipient": {
+                "type": "object",
+                "properties": {
+                    "member_id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "roles": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "readOnly": true
+                    },
+                    "reason": {
+                        "$ref": "#/components/schemas/ReasonEnum"
+                    },
+                    "dismissed": {
+                        "type": "boolean",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "dismissed",
+                    "member_id",
+                    "name",
+                    "reason",
+                    "roles"
+                ]
+            },
+            "Resolution": {
+                "type": "object",
+                "properties": {
+                    "method": {
+                        "type": "string"
+                    },
+                    "signal": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "by": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/MemberSummary"
+                            }
+                        ],
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "by",
+                    "method",
+                    "signal"
+                ]
+            },
+            "Run": {
+                "type": "object",
+                "properties": {
+                    "stage": {
+                        "type": "string"
+                    },
+                    "target_day": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "source_count": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "written_count": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "ok": {
+                        "type": "boolean"
+                    },
+                    "message": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "finished_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "project_id": {
+                        "type": "integer",
+                        "nullable": true,
+                        "description": "없으면 전체(모든 프로젝트) 줄"
+                    }
+                },
+                "required": [
+                    "finished_at",
+                    "message",
+                    "ok",
+                    "project_id",
+                    "source_count",
+                    "stage",
+                    "target_day",
+                    "written_count"
+                ]
+            },
+            "Schedule": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "time": {
+                        "type": "string",
+                        "format": "time",
+                        "nullable": true
+                    },
+                    "end_date": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "end_time": {
+                        "type": "string",
+                        "format": "time",
+                        "nullable": true
+                    },
+                    "title": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "minLength": 1
+                    },
+                    "type": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ScheduleTypeEnum"
+                            }
+                        ],
+                        "default": "event"
+                    },
+                    "memo": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 500
+                    },
+                    "created_by": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/MemberSummary"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "can_edit": {
+                        "type": "boolean",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "can_edit",
+                    "created_at",
+                    "created_by",
+                    "date",
+                    "id",
+                    "title",
+                    "updated_at"
+                ]
+            },
+            "ScheduleList": {
+                "type": "object",
+                "description": "문서용. 응답은 뷰에서 dict로 만든다.",
+                "properties": {
+                    "schedules": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Schedule"
+                        }
+                    }
+                },
+                "required": [
+                    "schedules"
+                ]
+            },
+            "ScheduleTypeEnum": {
+                "enum": [
+                    "event",
+                    "deadline"
+                ],
+                "type": "string",
+                "description": "* `event` - 일정\n* `deadline` - 마감"
+            },
+            "Search": {
+                "type": "object",
+                "properties": {
+                    "query": {
+                        "type": "string"
+                    },
+                    "matched_docs": {
+                        "type": "integer",
+                        "description": "검색어가 들어간 문서 수 (항목으로 바꾸기 전)"
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SearchResult"
+                        }
+                    }
+                },
+                "required": [
+                    "matched_docs",
+                    "query",
+                    "results"
+                ]
+            },
+            "SearchResult": {
+                "type": "object",
+                "properties": {
+                    "item_id": {
+                        "type": "integer"
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "group": {
+                        "$ref": "#/components/schemas/GroupEnum"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "doc_kind": {
+                        "$ref": "#/components/schemas/DocKindEnum"
+                    },
+                    "score": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "title_html": {
+                        "type": "string",
+                        "description": "이스케이프한 제목. 검색어만 <mark>로 감싼다"
+                    },
+                    "snippet_html": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "이스케이프한 본문 조각. 검색어만 <mark>로 감싼다"
+                    }
+                },
+                "required": [
+                    "doc_kind",
+                    "group",
+                    "item_id",
+                    "kind",
+                    "score",
+                    "snippet_html",
+                    "status",
+                    "title_html"
+                ]
+            },
+            "Similar": {
+                "type": "object",
+                "properties": {
+                    "doc_key": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "computed": {
+                        "type": "boolean",
+                        "description": "추천을 계산한 적이 있는지"
+                    },
+                    "can_self_resolve": {
+                        "type": "boolean"
+                    },
+                    "similar": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SimilarItem"
+                        }
+                    }
+                },
+                "required": [
+                    "can_self_resolve",
+                    "computed",
+                    "doc_key",
+                    "similar"
+                ]
+            },
+            "SimilarDoc": {
+                "type": "object",
+                "properties": {
+                    "kind": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "state": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "prefix": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "mr_iid": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "issue_iid": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "note_count": {
+                        "type": "integer"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "keywords": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "url": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "created_at",
+                    "issue_iid",
+                    "keywords",
+                    "kind",
+                    "mr_iid",
+                    "note_count",
+                    "prefix",
+                    "state",
+                    "title",
+                    "url"
+                ]
+            },
+            "SimilarItem": {
+                "type": "object",
+                "properties": {
+                    "rank": {
+                        "type": "integer"
+                    },
+                    "score": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "reasons": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "doc": {
+                        "$ref": "#/components/schemas/SimilarDoc"
+                    },
+                    "item_id": {
+                        "type": "integer",
+                        "nullable": true,
+                        "description": "그 문서에 붙은 항목 (없으면 null)"
+                    },
+                    "resolve_reply": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "질문한 사람에게만: GitLab에 붙여 넣을 답글 문구"
+                    }
+                },
+                "required": [
+                    "doc",
+                    "item_id",
+                    "rank",
+                    "reasons",
+                    "resolve_reply",
+                    "score"
+                ]
+            },
+            "Source": {
+                "type": "object",
+                "description": "본문 한 줄(작업 묶음·리뷰 포인트·Closes)이 어디서 나왔나. #32부터 refs가 종류별 묶음이다.",
+                "properties": {
+                    "section": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "관련 이슈 · 작업 내용 · 리뷰 포인트. #32 전 초안은 null"
+                    },
+                    "text": {
+                        "type": "string"
+                    },
+                    "refs": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "description": "{\"commit\": [sha 7자리], \"file\": [경로], \"issue\": [\"#18\"], \"mr\": [\"!12\"], \"branch\": [브랜치]} 중 있는 것만. mr은 검색이 찾은 비슷한 지난 MR"
+                    }
+                },
+                "required": [
+                    "refs",
+                    "section",
+                    "text"
+                ]
+            },
+            "Stage": {
+                "type": "object",
+                "properties": {
+                    "key": {
+                        "$ref": "#/components/schemas/KeyEnum"
+                    },
+                    "label": {
+                        "type": "string"
+                    },
+                    "count": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "latest_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "day": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "count",
+                    "key",
+                    "label",
+                    "latest_at"
+                ]
+            },
+            "StatusCounts": {
+                "type": "object",
+                "properties": {
+                    "gap": {
+                        "type": "integer"
+                    },
+                    "waiting": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "gap",
+                    "waiting"
+                ]
+            },
+            "StatusEnum": {
+                "enum": [
+                    "waiting",
+                    "gap",
+                    "resolved",
+                    "dismissed"
+                ],
+                "type": "string",
+                "description": "* `waiting` - 대기\n* `gap` - 정체\n* `resolved` - 해결\n* `dismissed` - 관련 없음"
+            },
+            "StoredDraft": {
+                "type": "object",
+                "properties": {
+                    "branch": {
+                        "type": "string"
+                    },
+                    "target_branch": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "body": {
+                        "type": "string"
+                    },
+                    "sources": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Source"
+                        }
+                    },
+                    "based_on_pushes": {
+                        "type": "integer"
+                    },
+                    "sent_diff": {
+                        "type": "boolean",
+                        "description": "이 초안을 만들 때 코드 diff를 AI에 보냈는지"
+                    },
+                    "past_mrs": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PastMr"
+                        },
+                        "description": "검색이 찾아 AI에 보낸 비슷한 지난 MR (머지된 것). 인용됐으면 sources refs.mr에도 있다"
+                    },
+                    "suggested_issue": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/Issue"
+                            }
+                        ],
+                        "nullable": true,
+                        "description": "AI가 열린 이슈 중에서 추천한 관련 이슈. 본문에는 안 넣는다"
+                    },
+                    "created_at": {
+                        "type": "string"
+                    },
+                    "gitlab_new_mr_url": {
+                        "type": "string"
+                    },
+                    "open_mr": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/OpenMr"
+                            }
+                        ],
+                        "nullable": true,
+                        "description": "이 브랜치로 이미 열려 있는 MR. 있으면 화면이 새 MR 대신 여기로 보낸다"
+                    },
+                    "stale": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "based_on_pushes",
+                    "body",
+                    "branch",
+                    "created_at",
+                    "gitlab_new_mr_url",
+                    "open_mr",
+                    "past_mrs",
+                    "sent_diff",
+                    "sources",
+                    "stale",
+                    "suggested_issue",
+                    "target_branch",
+                    "title"
+                ]
+            },
+            "Suggest": {
+                "type": "object",
+                "properties": {
+                    "query": {
+                        "type": "string"
+                    },
+                    "suggestions": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "description": "이 글자로 시작하는 제목·키워드 (최대 8개)"
+                    }
+                },
+                "required": [
+                    "query",
+                    "suggestions"
+                ]
+            },
+            "Target": {
+                "type": "object",
+                "description": "항목이 가리키는 MR·이슈. issue_iid는 item_key·브랜치 이름에서 꺼낸다 (presenters.issue_iid).",
+                "properties": {
+                    "mr_iid": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "issue_iid": {
+                        "type": "integer",
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "branch": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "url": {
+                        "type": "string",
+                        "nullable": true,
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "branch",
+                    "issue_iid",
+                    "mr_iid",
+                    "url"
+                ]
+            },
+            "TeamItems": {
+                "type": "object",
+                "description": "문서용. member_counts는 {\"all\": n, \"{member_id}\": n}.",
+                "properties": {
+                    "members": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TeamMemberItems"
+                        }
+                    },
+                    "member_counts": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "integer"
+                        }
+                    }
+                },
+                "required": [
+                    "member_counts",
+                    "members"
+                ]
+            },
+            "TeamMemberItems": {
+                "type": "object",
+                "properties": {
+                    "member": {
+                        "$ref": "#/components/schemas/MemberSummary"
+                    },
+                    "counts": {
+                        "$ref": "#/components/schemas/StatusCounts"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Item"
+                        }
+                    }
+                },
+                "required": [
+                    "counts",
+                    "items",
+                    "member"
+                ]
+            },
+            "Thread": {
+                "type": "object",
+                "properties": {
+                    "position": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/Position"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "notes": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Note"
+                        }
+                    }
+                },
+                "required": [
+                    "notes",
+                    "position"
+                ]
+            },
+            "ThresholdSettings": {
+                "type": "object",
+                "description": "MVP 4묶음 대기 시간(분). 1분 ~ 7일. comment는 issue_comment에도 쓴다.\n확장 칸(mm · unassigned · change)은 DB에 남아 있지만 API에는 안 나온다 (API 명세 v0.3 4.7).",
+                "properties": {
+                    "review_wait_minutes": {
+                        "type": "integer",
+                        "maximum": 10080,
+                        "minimum": 1
+                    },
+                    "comment_wait_minutes": {
+                        "type": "integer",
+                        "maximum": 10080,
+                        "minimum": 1
+                    },
+                    "merge_wait_minutes": {
+                        "type": "integer",
+                        "maximum": 10080,
+                        "minimum": 1
+                    },
+                    "issue_wait_minutes": {
+                        "type": "integer",
+                        "maximum": 10080,
+                        "minimum": 1
+                    }
+                }
+            },
+            "Totals": {
+                "type": "object",
+                "properties": {
+                    "opened": {
+                        "type": "integer"
+                    },
+                    "resolved": {
+                        "type": "integer"
+                    },
+                    "dismissed": {
+                        "type": "integer"
+                    },
+                    "gaps": {
+                        "type": "integer"
+                    },
+                    "activity": {
+                        "type": "integer",
+                        "description": "기간 이벤트 건수 (activity 합)"
+                    }
+                },
+                "required": [
+                    "activity",
+                    "dismissed",
+                    "gaps",
+                    "opened",
+                    "resolved"
+                ]
+            },
+            "Turn": {
+                "type": "object",
+                "properties": {
+                    "now": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TurnPerson"
+                        }
+                    },
+                    "waiting": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TurnPerson"
+                        }
+                    }
+                },
+                "required": [
+                    "now",
+                    "waiting"
+                ]
+            },
+            "TurnPerson": {
+                "type": "object",
+                "properties": {
+                    "member": {
+                        "$ref": "#/components/schemas/MemberSummary"
+                    },
+                    "role_text": {
+                        "type": "string"
+                    },
+                    "why": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "member",
+                    "role_text",
+                    "why"
+                ]
+            }
+        },
+        "securitySchemes": {
+            "cookieAuth": {
+                "type": "apiKey",
+                "in": "cookie",
+                "name": "sessionid"
+            }
+        }
+    }
+}

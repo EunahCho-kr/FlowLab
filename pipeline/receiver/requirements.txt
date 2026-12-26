@@ -1,0 +1,5 @@
+fastapi==0.165.1
+uvicorn[standard]
+confluent-kafka==2.16.2
+python-multipart
+psycopg[binary]==3.3.*

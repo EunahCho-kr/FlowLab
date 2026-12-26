@@ -1,0 +1,22 @@
+[
+  {
+    "member_id": 1,
+    "name": "성현",
+    "roles": ["frontend", "data"],
+    "gitlab_username": "tjdgus1947",
+    "gitlab_user_id": 32643,
+    "mm_username": "tjdgus1947",
+    "emails": ["sunghyun@example.com"],
+    "is_active": true
+  },
+  {
+    "member_id": 2,
+    "name": "은아",
+    "roles": ["backend"],
+    "gitlab_username": "dmsdk702",
+    "gitlab_user_id": 32665,
+    "mm_username": "dmsdk702",
+    "emails": ["euna@example.com"],
+    "is_active": true
+  }
+]

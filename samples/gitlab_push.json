@@ -1,0 +1,21 @@
+{
+  "object_kind": "push",
+  "ref": "refs/heads/feature/12-gap-api",
+  "before": "1111111111111111111111111111111111111111",
+  "after": "a1b2c3d000000000000000000000000000000000",
+  "user_username": "dmsdk702",
+  "project_id": 1515083,
+  "project": {"id": 1515083},
+  "total_commits_count": 1,
+  "commits": [
+    {
+      "id": "a1b2c3d000000000000000000000000000000000",
+      "message": "CollabEvent 응답에서 actor_name 삭제",
+      "timestamp": "2026-12-04T16:00:00+09:00",
+      "author": {"name": "조은아", "email": "unknown@example.com"},
+      "added": [],
+      "modified": ["docs/openapi.json"],
+      "removed": []
+    }
+  ]
+}

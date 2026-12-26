@@ -1,0 +1,9 @@
+{
+  "review_wait_minutes": 1440,
+  "comment_wait_minutes": 1440,
+  "mm_wait_minutes": 1440,
+  "unassigned_wait_minutes": 2880,
+  "issue_wait_minutes": 4320,
+  "merge_wait_minutes": 1440,
+  "change_wait_minutes": 120
+}
