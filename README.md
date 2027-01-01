@@ -99,7 +99,7 @@ flowchart LR
   MM[Mattermost] -- Outgoing 웹훅 --> NG
   NG -- /webhooks/ --> RC[receiver<br/>FastAPI]
   RC -- raw.gitlab<br/>raw.mattermost --> K[(Kafka)]
-  GL -. REST API .-> BF[backfill<br/>놓친 구간 메우기]
+  GL -. "REST API 조회 (backfill이 요청)" .-> BF[backfill<br/>놓친 구간 메우기]
   BF -- raw.gitlab --> K
   K --> NZ[normalizer<br/>Python]
   NZ -- events.collab --> K
@@ -107,7 +107,7 @@ flowchart LR
   FL -- 이벤트 · 항목 · 받는 사람 --> PG[(PostgreSQL)]
   FL -- gaps.events --> K
   K --> NT[notifier<br/>Django]
-  NT -- 정체 · 해결 알림 --> MM
+  NT -- "Incoming 웹훅 (정체 · 해결 알림)" --> MM
   PG --> BE[backend<br/>Django REST]
   AF[Airflow] -. 10분마다 놓친 구간 .-> BF
   AF -. 5분마다 색인·추천 .-> ES[(Elasticsearch<br/>nori)]
