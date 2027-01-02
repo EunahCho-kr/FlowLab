@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>개발 흐름 정리</title>
+<script>try{const t=localStorage.getItem('devflow-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>:root{--bg:#fff;--side:#f5f7f8;--ink:#1d2529;--soft:#56646b;--line:#dce3e6;--accent:#0b6b74;--tint:#e8f3f4;--code:#f3f6f7;--warn:#8a4b00;--warnbg:#fff4e2;--kw:#8b3fa0;--str:#24733c;--com:#64737a;--num:#a8480a;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#14191c;--side:#191f23;--ink:#e0e6e8;--soft:#9dabb1;--line:#2e383d;--accent:#6cc5ce;--tint:#1a3034;--code:#1c2428;--warn:#f0b766;--warnbg:#33281a;--kw:#d09be0;--str:#8fcf9f;--com:#8c9ba1;--num:#eba06b;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#14191c;--side:#191f23;--ink:#e0e6e8;--soft:#9dabb1;--line:#2e383d;--accent:#6cc5ce;--tint:#1a3034;--code:#1c2428;--warn:#f0b766;--warnbg:#33281a;--kw:#d09be0;--str:#8fcf9f;--com:#8c9ba1;--num:#eba06b;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:24px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+a{color:var(--accent);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{font:inherit;font-size:13px;color:var(--soft);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:3px 10px;cursor:pointer}
+button:hover{color:var(--ink);border-color:var(--soft)}
+.bar{display:none}
+nav{position:fixed;inset:0 auto 0 0;width:310px;overflow-y:auto;background:var(--side);border-right:1px solid var(--line);padding:20px 14px 40px;font-size:14px;line-height:1.5}
+.navhead{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 8px 14px}
+.navhead a{font-weight:700;font-size:15px;color:var(--ink);text-decoration:none}
+nav ol,nav ul{list-style:none;margin:0;padding:0}
+nav li a{display:block;color:var(--soft);text-decoration:none;border-radius:6px;padding:5px 8px}
+nav li a:hover{color:var(--ink);background:var(--tint)}
+nav a.ch{display:flex;gap:8px;color:var(--ink)}
+nav a.ch b{flex:0 0 20px;text-align:right;color:var(--soft);font-weight:500;font-variant-numeric:tabular-nums}
+nav em{font-style:normal;font-size:12px;color:var(--warn);background:var(--warnbg);border-radius:4px;padding:1px 5px;white-space:nowrap}
+nav li ul{display:none;margin:2px 0 8px 36px}
+nav li.on>ul{display:block}
+nav li.on>a.ch{background:var(--tint);font-weight:700}
+nav ul a{font-size:13px;padding:3px 8px}
+nav ul a.here{color:var(--accent);font-weight:700}
+main{margin-left:310px;padding:48px 48px 120px}
+.top,section{max-width:920px;margin:0 auto}
+section{margin-top:72px;padding-top:40px;border-top:1px solid var(--line)}
+.top+section{margin-top:32px}
+h1,h2,h3,h4{line-height:1.35;text-wrap:balance}
+h1{font-size:34px;margin:0 0 16px;letter-spacing:-.02em}
+h2{display:flex;align-items:baseline;gap:12px;font-size:26px;margin:0 0 20px;letter-spacing:-.015em}
+h2 .num{color:var(--accent);font-variant-numeric:tabular-nums}
+.dot{font-size:0}
+h3{font-size:19px;margin:44px 0 12px}
+.anchor{margin-left:8px;color:var(--soft);text-decoration:none;font-weight:400;opacity:0}
+:is(h2,h3,h4):hover .anchor,.anchor:focus{opacity:1}
+p{margin:0 0 14px}
+p,li{max-width:76ch}
+main ul,main ol{padding-left:1.5em;margin:0 0 16px}
+main li{margin:5px 0}
+main li>ul,main li>ol{margin:4px 0 6px}
+main li::marker{color:var(--soft)}
+li:has(>input[type=checkbox]),li:has(>p>input[type=checkbox]){list-style:none}
+input[type=checkbox]{accent-color:var(--accent);margin:0 7px 0 -1.4em;width:1em}
+del{color:var(--soft)}
+blockquote{margin:0 0 22px;padding:12px 18px;background:var(--tint);border-radius:8px}
+blockquote.old{background:var(--warnbg);color:var(--warn)}
+blockquote p:last-child{margin:0}
+code{font-family:D2Coding,Menlo,Consolas,monospace;font-size:.86em;background:var(--code);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+.code{position:relative;margin:0 0 22px}
+pre{margin:0;padding:16px 18px;overflow-x:auto;background:var(--code);border:1px solid var(--line);border-radius:8px;line-height:1.65}
+pre code{font-size:13px;background:none;border:0;padding:0;white-space:pre;word-break:normal;overflow-wrap:normal}
+.diagram pre{line-height:1.5}
+.diagram i{display:inline-block;width:2ch;font-style:normal;text-align:center}
+.copy{position:absolute;top:8px;right:8px;opacity:0}
+.code:hover .copy,.copy:focus{opacity:1}
+@media(hover:none){.copy{opacity:1}}
+.table{overflow-x:auto;margin:0 0 24px;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.6}
+th,td{text-align:left;vertical-align:top;padding:9px 14px;overflow-wrap:break-word;border-bottom:1px solid var(--line);min-width:7em}
+tr:last-child td{border-bottom:0}
+th{background:var(--side);font-size:13.5px;white-space:nowrap}
+.nw{white-space:nowrap;min-width:0}
+tbody tr:hover{background:var(--side)}
+.contents{margin-top:28px;border:1px solid var(--line);border-radius:8px;padding:10px 18px}
+.contents summary{cursor:pointer;font-weight:700}
+.contents ol{margin:10px 0 6px;padding-left:2em}
+.hljs-comment{color:var(--com)}.hljs-string,.hljs-attr{color:var(--str)}.hljs-keyword,.hljs-built_in{color:var(--kw)}.hljs-number,.hljs-literal,.hljs-variable{color:var(--num)}
+@media(max-width:1000px){
+ html{scroll-padding-top:64px}
+ .bar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1px solid var(--line);padding:9px 16px;font-weight:700;font-size:14px}
+ nav{top:49px;z-index:2;width:min(340px,88vw);display:none}
+ nav.open{display:block;box-shadow:0 8px 40px #0004}
+ main{margin-left:0;padding:28px 16px 80px}
+ h1{font-size:27px}h2{font-size:22px}h3{font-size:18px}
+ section{margin-top:52px;padding-top:30px}
+}
+@media print{nav,.bar,.copy,.anchor{display:none!important}main{margin:0;padding:0}pre code{white-space:pre-wrap}tr,pre{break-inside:avoid}}
+</style></head><body>
+<div class="bar"><button id="menu" type="button" aria-expanded="false" aria-controls="nav">목차</button><span>개발 흐름 정리</span></div>
+<nav id="nav" aria-label="목차"><div class="navhead"><a href="#top">개발 흐름 정리</a><button id="theme" type="button">밝게/어둡게</button></div><ol><li><a class="ch" href="#개요-로컬-스택-빠른-실행-순서-1221"><b>★</b><span>개요: 로컬 스택 빠른 실행 순서 (12/21)</span></a><ul></ul></li><li><a class="ch" href="#1-우리-서비스가-하는-일"><b>1</b><span>우리 서비스가 하는 일</span></a><ul></ul></li><li><a class="ch" href="#2-전체-흐름-한-장"><b>2</b><span>전체 흐름 한 장</span></a><ul></ul></li><li><a class="ch" href="#3-커밋으로-보는-개발-순서"><b>3</b><span>커밋으로 보는 개발 순서</span></a><ul></ul></li><li><a class="ch" href="#4-오늘-만든-백엔드-drf-기능--우리-코드"><b>4</b><span>오늘 만든 백엔드: DRF 기능 ↔ 우리 코드</span></a><ul><li><a href="#요청-하나-따라가기">요청 하나 따라가기</a></li><li><a href="#오늘-만든-api-목록">오늘 만든 API 목록</a></li><li><a href="#오늘-확인하다-찾은-버그">오늘 확인하다 찾은 버그</a></li></ul></li><li><a class="ch" href="#5-꼭-이해해야-할-약속-항목-상태는-flink만-바꾼다"><b>5</b><span>꼭 이해해야 할 약속: 항목 상태는 Flink만 바꾼다</span></a><ul></ul></li><li><a class="ch" href="#6-아직-안-이어진-부분"><b>6</b><span>아직 안 이어진 부분</span></a><ul></ul></li><li><a class="ch" href="#7-다음-단계와-공부-순서"><b>7</b><span>다음 단계와 공부 순서</span></a><ul><li><a href="#다음-단계">다음 단계</a></li><li><a href="#공부-순서-추천">공부 순서 추천</a></li><li><a href="#직접-해보기">직접 해보기</a></li></ul></li><li><a class="ch" href="#8-성현-답장-반영-바뀐-계획-129-저녁"><b>8</b><span>성현 답장 반영: 바뀐 계획 (12/9 저녁)</span></a><ul><li><a href="#성현에게-물어본-것과-답">성현에게 물어본 것과 답</a></li><li><a href="#바뀐-일정">바뀐 일정</a></li><li><a href="#가짜-데이터픽스처-만드는-원칙">가짜 데이터(픽스처) 만드는 원칙</a></li><li><a href="#지켜야-할-것-flink와의-약속">지켜야 할 것 (Flink와의 약속)</a></li><li><a href="#다음-할-일-체크리스트">다음 할 일 체크리스트</a></li></ul></li><li><a class="ch" href="#9-내일1211-할-일-1210-저녁-정리"><b>9</b><span>내일(12/11) 할 일 (12/10 저녁 정리)</span></a><ul><li><a href="#성현과-상의할-것">성현과 상의할 것</a></li><li><a href="#내-작업">내 작업</a></li></ul></li><li><a class="ch" href="#10-12101211에-생긴-것-폴더별로-보기-1213-정리"><b>10</b><span>12/10~12/11에 생긴 것: 폴더별로 보기 (12/13 정리)</span></a><ul><li><a href="#폴더별로-새로-생긴-것">폴더별로 새로 생긴 것</a></li><li><a href="#1210-체크리스트9장-결과">12/10 체크리스트(9장) 결과</a></li></ul></li><li><a class="ch" href="#11-16-전달확인-분리-백엔드가-따라가야-할-것"><b>11</b><span>#16 전달·확인 분리: 백엔드가 따라가야 할 것 <em>폐기</em></span></a><ul><li><a href="#무엇이-바뀌었나-판정규칙정리--kafka-명세-v12">무엇이 바뀌었나 (판정규칙정리 · Kafka 명세 v1.2)</a></li><li><a href="#지금-백엔드와-안-맞는-곳">지금 백엔드와 안 맞는 곳</a></li><li><a href="#성현과-맞출-것">성현과 맞출 것</a></li></ul></li><li><a class="ch" href="#12-남은-일정과-할-일-1213-기준"><b>12</b><span>남은 일정과 할 일 (12/13 기준) <em>폐기</em></span></a><ul><li><a href="#끝에서-끝까지-확인-순서-1215">끝에서 끝까지 확인 순서 (12/15)</a></li><li><a href="#공부-순서-추천-이번-범위">공부 순서 추천 (이번 범위)</a></li></ul></li><li><a class="ch" href="#13-1214-회의로-바뀐-것-문서-기준-다시-잡기"><b>13</b><span>12/14 회의로 바뀐 것: 문서 기준 다시 잡기</span></a><ul><li><a href="#하루-동안-일어난-일-순서대로">하루 동안 일어난 일 (순서대로)</a></li><li><a href="#기준-문서와-판">기준 문서와 판</a></li><li><a href="#결정된-규칙-한눈에">결정된 규칙 (한눈에)</a></li><li><a href="#화면-목업-v3">화면 (목업 v3)</a></li><li><a href="#mr-메시지-작성은-데이터를-어디서-가져오나-확장">MR 메시지 작성은 데이터를 어디서 가져오나 (확장)</a></li></ul></li><li><a class="ch" href="#14-이제-할-일-1214-저녁-기준"><b>14</b><span>이제 할 일 (12/14 저녁 기준)</span></a><ul><li><a href="#지금-바로-오늘내일-아침">지금 바로 (오늘~내일 아침)</a></li><li><a href="#백엔드-작업-순서-mvp-1215까지">백엔드 작업 순서 (MVP, 12/15까지)</a></li><li><a href="#성현이-할-일-알려준-것-판정규칙-10장-표">성현이 할 일 (알려준 것, 판정규칙 10장 표)</a></li><li><a href="#같이-정할-것">같이 정할 것</a></li><li><a href="#일정">일정</a></li><li><a href="#확장-일정-mr-메시지-작성-ai--은아-1217--1221">확장 일정: MR 메시지 작성 (AI) — 은아 (12/17 ~ 12/21)</a></li><li><a href="#끝에서-끝까지-확인-1215-새-규칙-기준">끝에서 끝까지 확인 (12/15, 새 규칙 기준)</a></li></ul></li><li><a class="ch" href="#15-1215-23-백엔드를-v03에-맞춘-것"><b>15</b><span>12/15: #23 백엔드를 v0.3에 맞춘 것</span></a><ul><li><a href="#커밋-순서">커밋 순서</a></li><li><a href="#폴더별로-보기">폴더별로 보기</a></li><li><a href="#이번에-새로-쓴-drfdjango-기능">이번에 새로 쓴 DRF·Django 기능</a></li><li><a href="#요청-하나-따라가기-코멘트-항목-상세">요청 하나 따라가기: 코멘트 항목 상세</a></li><li><a href="#정한-것-1214-밤--1215">정한 것 (12/14 밤 ~ 12/15)</a></li><li><a href="#하다가-찾은-것">하다가 찾은 것</a></li><li><a href="#성현-코드와-이어서-확인한-방법">성현 코드와 이어서 확인한 방법</a></li><li><a href="#성현에게-알려야-할-것-화면">성현에게 알려야 할 것 (화면)</a></li><li><a href="#남은-일">남은 일</a></li><li><a href="#공부-순서-추천-이번-범위-1">공부 순서 추천 (이번 범위)</a></li></ul></li><li><a class="ch" href="#16-1215-저녁-실데이터-수정과-29-mr-메시지-작성ai-계획"><b>16</b><span>12/15 저녁: 실데이터 수정과 #29 MR 메시지 작성(AI) 계획</span></a><ul><li><a href="#1215-오후저녁에-백엔드에-생긴-것">12/15 오후~저녁에 백엔드에 생긴 것</a></li><li><a href="#mr-메시지-작성-이번에-정한-것-1215-밤">MR 메시지 작성: 이번에 정한 것 (12/15 밤)</a></li><li><a href="#전체-흐름">전체 흐름</a></li><li><a href="#api별로-데이터-어디서-가져오나">API별로 데이터 어디서 가져오나</a></li><li><a href="#만들-파일-새-앱-mrwriter">만들 파일 (새 앱 mrwriter)</a></li><li><a href="#일정-1216-mvp-마감-다음">일정 (12/16 MVP 마감 다음)</a></li><li><a href="#정할-것">정할 것</a></li><li><a href="#성현에게-알려야-할-것-화면-1">성현에게 알려야 할 것 (화면)</a></li><li><a href="#공부-순서-추천-이번-범위-2">공부 순서 추천 (이번 범위)</a></li></ul></li><li><a class="ch" href="#17-1217-29-mr-메시지-작성ai-만든-것"><b>17</b><span>12/17: #29 MR 메시지 작성(AI) 만든 것</span></a><ul><li><a href="#커밋-순서-1">커밋 순서</a></li><li><a href="#16장-정할-것의-답">16장 &quot;정할 것&quot;의 답</a></li><li><a href="#전체-흐름-1">전체 흐름</a></li><li><a href="#폴더별로-보기-1">폴더별로 보기</a></li><li><a href="#push-목록-규칙-실제-데이터를-보고-정함">push 목록 규칙 (실제 데이터를 보고 정함)</a></li><li><a href="#이번에-새로-쓴-djangodrf파이썬-기능">이번에 새로 쓴 Django·DRF·파이썬 기능</a></li><li><a href="#하다가-찾은-것-1">하다가 찾은 것</a></li><li><a href="#실제로-돌려-본-것">실제로 돌려 본 것</a></li><li><a href="#문서에서-고친-것-적힌-것과-다르게-진행한-곳">문서에서 고친 것 (적힌 것과 다르게 진행한 곳)</a></li><li><a href="#내일1218-할-일">내일(12/18) 할 일</a></li><li><a href="#성현에게-알려야-할-것">성현에게 알려야 할 것</a></li><li><a href="#공부-순서-추천-이번-범위-3">공부 순서 추천 (이번 범위)</a></li></ul></li><li><a class="ch" href="#18-1219-로컬-스택-끄고다시-빌드켜고확인하는-순서"><b>18</b><span>12/19: 로컬 스택 끄고·다시 빌드·켜고·확인하는 순서</span></a><ul><li><a href="#한눈에">한눈에</a></li><li><a href="#1-끄기">1. 끄기</a></li><li><a href="#2-다시-빌드">2. 다시 빌드</a></li><li><a href="#3-켜기">3. 켜기</a></li><li><a href="#4-확인">4. 확인</a></li><li><a href="#5-화면">5. 화면</a></li><li><a href="#6-끝나면-끄기">6. 끝나면 끄기</a></li><li><a href="#문제가-생기면">문제가 생기면</a></li><li><a href="#참고-이번에-짚은-서비스-역할">참고: 이번에 짚은 서비스 역할</a></li></ul></li><li><a class="ch" href="#19-1218-33-백필-맞추기-32-mr-메시지-종합지난-mr-근거"><b>19</b><span>12/18: #33 백필 맞추기, #32 MR 메시지 종합·지난 MR 근거</span></a><ul><li><a href="#커밋-순서-2">커밋 순서</a></li><li><a href="#하다가-찾은-것-2">하다가 찾은 것</a></li></ul></li><li><a class="ch" href="#20-1219-38-프로젝트-여러-개-연결"><b>20</b><span>12/19: #38 프로젝트 여러 개 연결</span></a><ul><li><a href="#그날-develop에-먼저-들어온-것-성현">그날 develop에 먼저 들어온 것 (성현)</a></li><li><a href="#정한-것-질문과-답">정한 것 (질문과 답)</a></li><li><a href="#커밋-순서-3">커밋 순서</a></li><li><a href="#요청-하나가-어느-프로젝트-기준인지">요청 하나가 어느 프로젝트 기준인지</a></li><li><a href="#비밀-값을-어떻게-두나">비밀 값을 어떻게 두나</a></li><li><a href="#폴더별로-보기-백엔드화면">폴더별로 보기 (백엔드·화면)</a></li><li><a href="#파이프라인-c988d10">파이프라인 (c988d10)</a></li><li><a href="#이번에-새로-쓴-djangodrf파이썬-기능-1">이번에 새로 쓴 Django·DRF·파이썬 기능</a></li><li><a href="#하다가-찾은-것-3">하다가 찾은 것</a></li><li><a href="#실제로-돌려-본-것-1">실제로 돌려 본 것</a></li><li><a href="#반영-순서-다른-컴퓨터팀원">반영 순서 (다른 컴퓨터·팀원)</a></li><li><a href="#새-레포채널-하나-더-연결하기">새 레포·채널 하나 더 연결하기</a></li><li><a href="#env에-계속-필요한-것">.env에 계속 필요한 것</a></li><li><a href="#남은-일-1">남은 일</a></li><li><a href="#공부-순서-추천-이번-범위-4">공부 순서 추천 (이번 범위)</a></li></ul></li><li><a class="ch" href="#21-12201221-시나리오-확인하며-고친-것-프로젝트별-파이프라인-상태"><b>21</b><span>12/20~12/21: 시나리오 확인하며 고친 것, 프로젝트별 파이프라인 상태</span></a><ul><li><a href="#커밋-순서-4">커밋 순서</a></li><li><a href="#코멘트를-고치면-어떻게-되나-v24">코멘트를 고치면 어떻게 되나 (v2.4)</a></li><li><a href="#화면에서-달라진-것">화면에서 달라진 것</a></li><li><a href="#dag는-얼마마다-도나">DAG는 얼마마다 도나</a></li><li><a href="#1221에-점검하다가-찾은-것">12/21에 점검하다가 찾은 것</a></li><li><a href="#pull-받은-뒤-무엇을-다시-띄우나">pull 받은 뒤 무엇을 다시 띄우나</a></li><li><a href="#문서에서-고친-것-1221-40">문서에서 고친 것 (12/21, #40)</a></li><li><a href="#남은-일-2">남은 일</a></li><li><a href="#공부-순서-추천-이번-범위-5">공부 순서 추천 (이번 범위)</a></li></ul></li></ol></nav>
+<main id="top"><header class="top"><h1>개발 흐름 정리 (12/9 기준)</h1>
+<blockquote class="note"><p>커밋 이력과 코드로 본 &quot;소통 비서가 지금 어디까지 만들어졌나&quot;. DRF 기능 이름만 아는 눈높이로 정리.</p>
+</blockquote>
+</header>
+<section><h2 id="개요-로컬-스택-빠른-실행-순서-1221">개요: 로컬 스택 빠른 실행 순서 (12/21)<a class="anchor" href="#개요-로컬-스택-빠른-실행-순서-1221" aria-label="이 제목의 링크">#</a></h2>
+<blockquote class="note"><p>코드를 바꾼 뒤 다시 띄워서 테스트할 때 보는 요약. 명령은 전부 프로젝트 루트(<code>final-pjt/</code>)에서 실행한다. 자세한 설명은 <a href="#18-1219-%EB%A1%9C%EC%BB%AC-%EC%8A%A4%ED%83%9D-%EB%81%84%EA%B3%A0%EB%8B%A4%EC%8B%9C-%EB%B9%8C%EB%93%9C%EC%BC%9C%EA%B3%A0%ED%99%95%EC%9D%B8%ED%95%98%EB%8A%94-%EC%88%9C%EC%84%9C">18장</a> 참고.</p>
+</blockquote>
+<div class="code"><button class="copy" type="button">복사</button><pre tabindex="0"><code><span class="hljs-comment"># 1. 끄기 (데이터는 남음. -v 붙이면 DB까지 삭제되니 주의!)</span>
+docker compose <span class="hljs-attr">--profile</span> tunnel down
+
+<span class="hljs-comment"># 2. 다시 빌드 + 3. 켜기</span>
+docker compose up <span class="hljs-attr">-d</span> <span class="hljs-attr">--build</span> <span class="hljs-attr">--scale</span> notifier=0   <span class="hljs-comment"># 알림은 성현 쪽에서만 (아래 참고)</span>
+docker compose <span class="hljs-attr">--profile</span> tunnel up <span class="hljs-attr">-d</span> tunnel    <span class="hljs-comment"># 실제 웹훅을 받을 때만</span>
+
+<span class="hljs-comment"># 4. 확인</span>
+docker compose <span class="hljs-attr">--profile</span> tunnel ps <span class="hljs-attr">-a</span>           <span class="hljs-comment"># 준비 작업 3개는 Exited (0), 나머지는 running/healthy</span>
+docker compose <span class="hljs-built_in">exec</span> jobmanager flink list       <span class="hljs-comment"># 30초~1분 뒤 &quot;detector (RUNNING)&quot;</span>
+docker compose logs <span class="hljs-attr">--since</span> 5m | grep <span class="hljs-attr">-iE</span> <span class="hljs-string">&quot;error|exception|traceback&quot;</span> | <span class="hljs-built_in">tail</span> <span class="hljs-attr">-30</span>
+docker compose logs <span class="hljs-attr">-f</span> <span class="hljs-attr">--tail</span> 50 receiver normalizer taskmanager notifier   <span class="hljs-comment"># 실시간, Ctrl+C로 끝</span>
+
+<span class="hljs-comment"># 6. 끝나면 끄기</span>
+docker compose <span class="hljs-attr">--profile</span> tunnel down</code></pre></div>
+<div class="table" tabindex="0"><table><thead><tr><th>화면</th><th>주소</th></tr></thead><tbody><tr><td>서비스 (빌드본)</td><td><a href="http://localhost:3000">http://localhost:3000</a></td></tr><tr><td>서비스 (개발 서버, <code>frontend/</code>에서 <code>npm run dev</code>)</td><td><a href="http://localhost:5173">http://localhost:5173</a></td></tr><tr><td>Flink 대시보드</td><td><a href="http://localhost:8082">http://localhost:8082</a></td></tr><tr><td>Airflow (<code>admin</code> / <code>.env</code>의 <code>AIRFLOW_ADMIN_PASSWORD</code>)</td><td><a href="http://localhost:8090">http://localhost:8090</a></td></tr><tr><td>HDFS</td><td><a href="http://localhost:9870">http://localhost:9870</a></td></tr><tr><td>backend Swagger</td><td><a href="http://localhost:8001/api/docs">http://localhost:8001/api/docs</a></td></tr></tbody></table></div>
+<ul>
+<li><strong>notifier는 성현과 나 중 한 명만 켠다.</strong> 둘 다 켜면 같은 알림이 MM에 두 번 간다 (12/21에 정함). 그냥 <code>docker compose up -d</code>를 하면 꺼 둔 notifier도 다시 켜지니 <code>--scale notifier=0</code>을 붙인다. 내가 알림을 맡는 날에만 뺀다</li>
+<li><code>ps</code>에서 다 <code>Up</code>이어도 Flink 잡은 죽고 있을 수 있다. <code>flink list</code>가 <code>RESTARTING</code>이면 <a href="http://localhost:8082">http://localhost:8082</a> 의 Exceptions를 본다 (12/21에 겪음)</li>
+<li>pull한 뒤 일부만 다시 띄우려면 <a href="#pull-%EB%B0%9B%EC%9D%80-%EB%92%A4-%EB%AC%B4%EC%97%87%EC%9D%84-%EB%8B%A4%EC%8B%9C-%EB%9D%84%EC%9A%B0%EB%82%98">21장의 표</a> 참고</li>
+<li>pull한 변경에 <code>frontend/<wbr>package.json</code>이 있으면 → <code>frontend/</code>에서 <code>npm install</code> (그다음 <code>package-lock.json</code> diff는 <code>git checkout</code>으로 되돌리기)</li>
+<li><code>up</code> 할 때 namenode·datanode에 노란 <code>platform (linux/<wbr>amd64)</code> 경고 → 무시해도 됨</li>
+<li>루트의 <code>docker-compose.override.yml</code>은 내 Mac 전용 (Airflow의 Java 경로를 arm64로). 지우면 일일 배치가 실패한다</li>
+</ul>
+<details class="contents"><summary>목차 (1~21장)</summary><ol>
+<li><a href="#1-%EC%9A%B0%EB%A6%AC-%EC%84%9C%EB%B9%84%EC%8A%A4%EA%B0%80-%ED%95%98%EB%8A%94-%EC%9D%BC">우리 서비스가 하는 일</a></li>
+<li><a href="#2-%EC%A0%84%EC%B2%B4-%ED%9D%90%EB%A6%84-%ED%95%9C-%EC%9E%A5">전체 흐름 한 장</a></li>
+<li><a href="#3-%EC%BB%A4%EB%B0%8B%EC%9C%BC%EB%A1%9C-%EB%B3%B4%EB%8A%94-%EA%B0%9C%EB%B0%9C-%EC%88%9C%EC%84%9C">커밋으로 보는 개발 순서</a></li>
+<li><a href="#4-%EC%98%A4%EB%8A%98-%EB%A7%8C%EB%93%A0-%EB%B0%B1%EC%97%94%EB%93%9C-drf-%EA%B8%B0%EB%8A%A5--%EC%9A%B0%EB%A6%AC-%EC%BD%94%EB%93%9C">오늘 만든 백엔드: DRF 기능 ↔ 우리 코드</a></li>
+<li><a href="#5-%EA%BC%AD-%EC%9D%B4%ED%95%B4%ED%95%B4%EC%95%BC-%ED%95%A0-%EC%95%BD%EC%86%8D-%ED%95%AD%EB%AA%A9-%EC%83%81%ED%83%9C%EB%8A%94-flink%EB%A7%8C-%EB%B0%94%EA%BE%BC%EB%8B%A4">꼭 이해해야 할 약속: 항목 상태는 Flink만 바꾼다</a></li>
+<li><a href="#6-%EC%95%84%EC%A7%81-%EC%95%88-%EC%9D%B4%EC%96%B4%EC%A7%84-%EB%B6%80%EB%B6%84">아직 안 이어진 부분</a></li>
+<li><a href="#7-%EB%8B%A4%EC%9D%8C-%EB%8B%A8%EA%B3%84%EC%99%80-%EA%B3%B5%EB%B6%80-%EC%88%9C%EC%84%9C">다음 단계와 공부 순서</a></li>
+<li><a href="#8-%EC%84%B1%ED%98%84-%EB%8B%B5%EC%9E%A5-%EB%B0%98%EC%98%81-%EB%B0%94%EB%80%90-%EA%B3%84%ED%9A%8D-129-%EC%A0%80%EB%85%81">성현 답장 반영: 바뀐 계획 (12/9 저녁)</a></li>
+<li><a href="#9-%EB%82%B4%EC%9D%BC1211-%ED%95%A0-%EC%9D%BC-1210-%EC%A0%80%EB%85%81-%EC%A0%95%EB%A6%AC">내일(12/11) 할 일 (12/10 저녁 정리)</a></li>
+<li><a href="#10-12101211%EC%97%90-%EC%83%9D%EA%B8%B4-%EA%B2%83-%ED%8F%B4%EB%8D%94%EB%B3%84%EB%A1%9C-%EB%B3%B4%EA%B8%B0-1213-%EC%A0%95%EB%A6%AC">12/10~12/11에 생긴 것: 폴더별로 보기 (12/13 정리)</a></li>
+<li><a href="#11-16-%EC%A0%84%EB%8B%AC%ED%99%95%EC%9D%B8-%EB%B6%84%EB%A6%AC-%EB%B0%B1%EC%97%94%EB%93%9C%EA%B0%80-%EB%94%B0%EB%9D%BC%EA%B0%80%EC%95%BC-%ED%95%A0-%EA%B2%83">#16 전달·확인 분리: 백엔드가 따라가야 할 것</a></li>
+<li><a href="#12-%EB%82%A8%EC%9D%80-%EC%9D%BC%EC%A0%95%EA%B3%BC-%ED%95%A0-%EC%9D%BC-1213-%EA%B8%B0%EC%A4%80">남은 일정과 할 일 (12/13 기준)</a></li>
+<li><a href="#13-1214-%ED%9A%8C%EC%9D%98%EB%A1%9C-%EB%B0%94%EB%80%90-%EA%B2%83-%EB%AC%B8%EC%84%9C-%EA%B8%B0%EC%A4%80-%EB%8B%A4%EC%8B%9C-%EC%9E%A1%EA%B8%B0">12/14 회의로 바뀐 것: 문서 기준 다시 잡기</a></li>
+<li><a href="#14-%EC%9D%B4%EC%A0%9C-%ED%95%A0-%EC%9D%BC-1214-%EC%A0%80%EB%85%81-%EA%B8%B0%EC%A4%80">이제 할 일 (12/14 저녁 기준)</a></li>
+<li><a href="#15-1215-23-%EB%B0%B1%EC%97%94%EB%93%9C%EB%A5%BC-v03%EC%97%90-%EB%A7%9E%EC%B6%98-%EA%B2%83">12/15: #23 백엔드를 v0.3에 맞춘 것</a></li>
+<li><a href="#16-1215-%EC%A0%80%EB%85%81-%EC%8B%A4%EB%8D%B0%EC%9D%B4%ED%84%B0-%EC%88%98%EC%A0%95%EA%B3%BC-29-mr-%EB%A9%94%EC%8B%9C%EC%A7%80-%EC%9E%91%EC%84%B1ai-%EA%B3%84%ED%9A%8D">12/15 저녁: 실데이터 수정과 #29 MR 메시지 작성(AI) 계획</a></li>
+<li><a href="#17-1217-29-mr-%EB%A9%94%EC%8B%9C%EC%A7%80-%EC%9E%91%EC%84%B1ai-%EB%A7%8C%EB%93%A0-%EA%B2%83">12/17: #29 MR 메시지 작성(AI) 만든 것</a></li>
+<li><a href="#18-1219-%EB%A1%9C%EC%BB%AC-%EC%8A%A4%ED%83%9D-%EB%81%84%EA%B3%A0%EB%8B%A4%EC%8B%9C-%EB%B9%8C%EB%93%9C%EC%BC%9C%EA%B3%A0%ED%99%95%EC%9D%B8%ED%95%98%EB%8A%94-%EC%88%9C%EC%84%9C">12/19: 로컬 스택 끄고·다시 빌드·켜고·확인하는 순서</a></li>
+<li><a href="#19-1218-33-%EB%B0%B1%ED%95%84-%EB%A7%9E%EC%B6%94%EA%B8%B0-32-mr-%EB%A9%94%EC%8B%9C%EC%A7%80-%EC%A2%85%ED%95%A9%EC%A7%80%EB%82%9C-mr-%EA%B7%BC%EA%B1%B0">12/18: #33 백필 맞추기, #32 MR 메시지 종합·지난 MR 근거</a></li>
+<li><a href="#20-1219-38-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EC%97%AC%EB%9F%AC-%EA%B0%9C-%EC%97%B0%EA%B2%B0">12/19: #38 프로젝트 여러 개 연결</a></li>
+<li><a href="#21-12201221-%EC%8B%9C%EB%82%98%EB%A6%AC%EC%98%A4-%ED%99%95%EC%9D%B8%ED%95%98%EB%A9%B0-%EA%B3%A0%EC%B9%9C-%EA%B2%83-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%EB%B3%84-%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8-%EC%83%81%ED%83%9C">12/20~12/21: 시나리오 확인하며 고친 것, 프로젝트별 파이프라인 상태</a></li>
+</ol></details>
+</section>
+<section><h2 id="1-우리-서비스가-하는-일"><span class="num">1<span class="dot">. </span></span><span>우리 서비스가 하는 일</span><a class="anchor" href="#1-우리-서비스가-하는-일" aria-label="이 제목의 링크">#</a></h2>
+<blockquote class="note"><p>팀원이 <strong>알려야 할 걸 안 알렸거나, 답해야 할 걸 안 답한 채</strong> 일정 시간이 지나면, 그걸 찾아서 MM으로 알려 주는 서비스</p>
+</blockquote>
+<p><strong>예시</strong></p>
+<ol>
+<li>은아가 <code>docs/<wbr>openapi.json</code>(API 명세)을 고쳐서 push한다</li>
+<li>프론트 담당 성현은 이걸 알아야 한다</li>
+<li>2시간 동안 아무 신호가 없다 (MR 코멘트도, MM 공유도, 성현이 그 커밋을 받아간 흔적도 없음)</li>
+<li>이걸 <strong>&quot;공백&quot;</strong>이라고 부르고, MM에 &quot;@성현 확인 부탁드려요&quot; 알림을 보낸다</li>
+</ol>
+<p>&quot;2시간 동안 아무 일도 없었다&quot;를 알아내는 게 핵심이고, 그래서 구조가 좀 복잡하다.</p>
+</section>
+<section><h2 id="2-전체-흐름-한-장"><span class="num">2<span class="dot">. </span></span><span>전체 흐름 한 장</span><a class="anchor" href="#2-전체-흐름-한-장" aria-label="이 제목의 링크">#</a></h2>
+<div class="code diagram"><button class="copy" type="button">복사</button><pre tabindex="0"><code> GitLab ─┐  <i>웹</i><i>훅</i>(&quot;push <i>일</i><i>어</i><i>났</i><i>어</i>!&quot;)
+ MM ─────┤
+         ▼
+ ① receiver (FastAPI)          <i>웹</i><i>훅</i><i>을</i> <i>받</i><i>아</i><i>서</i> <i>그</i><i>대</i><i>로</i> Kafka<i>에</i> <i>넣</i><i>고</i> <i>바</i><i>로</i> &quot;OK&quot; <i>응</i><i>답</i>
+         ▼  raw.gitlab / raw.mattermost
+ ② normalizer                  GitLab·MM<i>의</i> <i>제</i><i>각</i><i>각</i> <i>모</i><i>양</i><i>을</i> <i>공</i><i>통</i> <i>모</i><i>양</i> <i>하</i><i>나</i><i>로</i> <i>번</i><i>역</i>
+         ▼  events.collab
+ ③ detector (Flink)            <i>항</i><i>목</i> <i>만</i><i>들</i><i>기</i> + <i>타</i><i>이</i><i>머</i> → <i>시</i><i>간</i> <i>지</i><i>나</i><i>면</i> &quot;<i>공</i><i>백</i>!&quot;
+         ▼  gaps.events
+ ④ notifier                    MM<i>에</i> @<i>멘</i><i>션</i> <i>알</i><i>림</i>                  ← <i>아</i><i>직</i> <i>없</i><i>음</i>
+
+ ⑤ backend (Django)  ←→  PostgreSQL  ←→  ⑥ frontend (Vue)       ← <i>오</i><i>늘</i> ⑤<i>의</i> <i>첫</i> <i>단</i><i>계</i></code></pre></div>
+<div class="table" tabindex="0"><table><thead><tr><th class="nw">번호</th><th class="nw">담당</th><th>상태</th></tr></thead><tbody><tr><td class="nw">①②③</td><td class="nw">성현</td><td>✅ 동작함. 실제 GitLab·MM 웹훅까지 연결됨</td></tr><tr><td class="nw">④</td><td class="nw">은아</td><td>⬜ 12/11 예정</td></tr><tr><td class="nw">⑤</td><td class="nw">은아</td><td>🟡 <strong>12/9</strong>: DB 테이블 + 로그인 + 설정 API</td></tr><tr><td class="nw">⑥</td><td class="nw">성현</td><td>⬜</td></tr></tbody></table></div>
+<p><strong>Kafka = 서비스 사이의 우편함.</strong> 앞 단계가 편지(메시지)를 넣고 뒤 단계가 꺼내 간다. 7일 동안 보관하니까 뒤 단계가 죽었다 살아나도 놓치지 않고, 지난 편지를 다시 읽어 시연(리플레이)도 할 수 있다 (ADR-001).</p>
+<p>코드 위치:</p>
+<div class="table" tabindex="0"><table><thead><tr><th class="nw">단계</th><th>파일</th><th>보면 좋은 곳</th></tr></thead><tbody><tr><td class="nw">① receiver</td><td><code>pipeline/<wbr>receiver/<wbr>app.py</code></td><td><code>create_app()</code> 웹훅 받기, <code>FileBuffer</code> Kafka가 죽었을 때 파일에 쌓기</td></tr><tr><td class="nw">② normalizer</td><td><code>pipeline/<wbr>normalizer/<wbr>normalize.py</code>, <code>main.py</code></td><td><code>normalize()</code> 번역, <code>tick_loop()</code> 60초 하트비트</td></tr><tr><td class="nw">③ detector</td><td><code>pipeline/<wbr>detector/<wbr>detector.py</code></td><td><code>Dedup</code> 중복 거르기, <code>Detector</code> 판정·타이머</td></tr><tr><td class="nw">③ 판정 규칙</td><td><code>pipeline/<wbr>detector/<wbr>change_logic.py</code>, <code>review_logic.py</code></td><td>변경·리뷰 항목을 언제 만들고 언제 닫나</td></tr></tbody></table></div>
+</section>
+<section><h2 id="3-커밋으로-보는-개발-순서"><span class="num">3<span class="dot">. </span></span><span>커밋으로 보는 개발 순서</span><a class="anchor" href="#3-커밋으로-보는-개발-순서" aria-label="이 제목의 링크">#</a></h2>
+<div class="table" tabindex="0"><table><thead><tr><th class="nw">날짜</th><th class="nw">이슈</th><th>한 일</th><th>쉽게 말하면</th></tr></thead><tbody><tr><td class="nw">12/4</td><td class="nw">#1</td><td>수신 서비스 + Flink PoC</td><td>&quot;Flink로 &#39;2시간 동안 없음&#39;을 잡을 수 있나?&quot; 실험</td></tr><tr><td class="nw">12/4</td><td class="nw">#2</td><td>정규화 + <code>tick</code></td><td>번역기 완성. 60초마다 &quot;시간 흘렀어&quot; 신호도 넣음</td></tr><tr><td class="nw">12/7</td><td class="nw">#4</td><td>변경(확정) 판정</td><td>&quot;규칙 파일이 바뀌면 항목 만들기&quot;</td></tr><tr><td class="nw">12/7</td><td class="nw">#5</td><td>리뷰 판정</td><td>&quot;리뷰어 지정된 MR이면 항목 만들기&quot;</td></tr><tr><td class="nw">12/7</td><td class="nw">#6</td><td>자동 해결</td><td>&quot;MR 코멘트·승인, MM에 <code>#12</code> 언급하면 닫기&quot;</td></tr><tr><td class="nw">12/8</td><td class="nw">#7</td><td>실제 웹훅 연결</td><td>진짜 GitLab·MM 이벤트가 들어오기 시작</td></tr><tr><td class="nw">12/8</td><td class="nw">문서</td><td>ERD 결정 1~4</td><td>은아: 항목 키 규칙, 리뷰 방향 확정</td></tr><tr><td class="nw">12/9</td><td class="nw">#8, #10</td><td>코멘트 스레드, ngrok</td><td>안정화 (주소 고정, 잡 자동 재시작)</td></tr><tr><td class="nw"><strong>12/9</strong></td><td class="nw"><strong>#9</strong></td><td><strong>백엔드 시작</strong></td><td><strong>Django 뼈대, 테이블, 로그인·설정 API</strong></td></tr></tbody></table></div>
+<p>성현 쪽이 &quot;이벤트 → 감지&quot;를 먼저 끝내 둔 상태라, 이제 <strong>그 결과를 저장하고 보여주고 알리는 쪽(은아)</strong>이 붙을 차례.</p>
+<p><strong><code>tick</code>을 따로 넣은 이유</strong>: Flink의 타이머는 <strong>새 이벤트가 들어와야</strong> 시계가 앞으로 간다. 팀이 2시간 동안 아무것도 안 하면 시계가 멈춰서 &quot;2시간 지남&quot;을 못 잡는다. 그래서 60초마다 가짜 이벤트로 시계를 밀어 준다 (Kafka 명세 4장).</p>
+</section>
+<section><h2 id="4-오늘-만든-백엔드-drf-기능--우리-코드"><span class="num">4<span class="dot">. </span></span><span>오늘 만든 백엔드: DRF 기능 ↔ 우리 코드</span><a class="anchor" href="#4-오늘-만든-백엔드-drf-기능--우리-코드" aria-label="이 제목의 링크">#</a></h2>
+<div class="table" tabindex="0"><table><thead><tr><th>DRF 기능</th><th>하는 일</th><th>우리 코드</th></tr></thead><tbody><tr><td><strong>Model</strong> (Django)</td><td>테이블 정의</td><td><code>backend/<wbr>members/<wbr>models.py</code>, <code>items/<wbr>models.py</code>, <code>notifier/<wbr>models.py</code></td></tr><tr><td><strong>Migration</strong> (Django)</td><td>모델 → 실제 테이블</td><td><code>backend/*/<wbr>migrations/<wbr>0001_initial.py</code></td></tr><tr><td><strong>APIView</strong></td><td>요청 받는 곳 (<code>get</code>, <code>put</code> 함수)</td><td><code>backend/<wbr>members/<wbr>views.py</code></td></tr><tr><td><strong>Serializer</strong></td><td>JSON ↔ 파이썬 변환 + 검증</td><td><code>backend/<wbr>members/<wbr>serializers.py</code></td></tr><tr><td><strong>Response</strong></td><td>JSON 응답 만들기</td><td>모든 View의 <code>return Response(...)</code></td></tr><tr><td><strong>Authentication</strong></td><td>&quot;너 누구야?&quot;</td><td><code>backend/<wbr>config/<wbr>auth.py</code> <code>SessionAuthentication</code></td></tr><tr><td><strong>Permission</strong></td><td>&quot;들어와도 돼?&quot;</td><td><code>backend/<wbr>config/<wbr>auth.py</code> <code>IsMember</code></td></tr><tr><td><strong>AllowAny</strong></td><td>로그인 안 해도 통과</td><td><code>LoginView</code>, <code>CsrfView</code></td></tr><tr><td><strong>exception_handler</strong></td><td>에러 모양 통일</td><td><code>backend/<wbr>config/<wbr>exceptions.py</code></td></tr><tr><td><strong>APIClient</strong> (테스트)</td><td>가짜 브라우저</td><td><code>backend/<wbr>tests/*.py</code></td></tr><tr><td><strong>drf-spectacular</strong></td><td>API 문서 자동 생성</td><td><code>docs/<wbr>openapi.json</code>, <a href="http://localhost:8001/api/docs">http://localhost:8001/api/docs</a></td></tr></tbody></table></div>
+<h3 id="요청-하나-따라가기">요청 하나 따라가기<a class="anchor" href="#요청-하나-따라가기" aria-label="이 제목의 링크">#</a></h3>
+<p>성현이 설정 화면에서 &quot;변경 대기 시간 120분 → 90분&quot;을 저장하면:</p>
+<div class="code diagram"><button class="copy" type="button">복사</button><pre tabindex="0"><code>PUT /api/settings/thresholds  {&quot;change_wait_minutes&quot;: 90, ...}
+ │
+ ├─ urls.py               → ThresholdSettingsView<i>로</i> <i>보</i><i>냄</i>
+ ├─ Authentication        → <i>세</i><i>션</i> <i>쿠</i><i>키</i> <i>보</i><i>고</i> &quot;<i>성</i><i>현</i><i>이</i><i>구</i><i>나</i>&quot;
+ ├─ Permission (IsMember) → &quot;<i>팀</i><i>원</i> <i>맞</i><i>네</i>, <i>통</i><i>과</i>&quot;
+ ├─ View.put()
+ │    ├─ Serializer(data=...).is_valid()  → 0<i>이</i><i>나</i> <i>음</i><i>수</i><i>면</i> 400 (min_value=1)
+ │    └─ serializer.save()                → DB<i>에</i> <i>저</i><i>장</i> (updated_by=<i>성</i><i>현</i>)
+ └─ Response(serializer.data)             → 200 + <i>저</i><i>장</i><i>된</i> <i>값</i></code></pre></div>
+<p>중간에 문제가 생기면 <code>exception_handler</code>가 받아서 항상 이 모양으로 바꾼다. 프론트는 <code>error.message</code>만 띄우면 된다.</p>
+<div class="code"><button class="copy" type="button">복사</button><pre tabindex="0"><code><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;error&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;code&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;validation_error&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;message&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;입력값을 다시 확인해 주세요.&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;details&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>...<span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span></code></pre></div>
+<h3 id="오늘-만든-api-목록">오늘 만든 API 목록<a class="anchor" href="#오늘-만든-api-목록" aria-label="이 제목의 링크">#</a></h3>
+<div class="table" tabindex="0"><table><thead><tr><th class="nw">메서드</th><th>경로</th><th>하는 일</th></tr></thead><tbody><tr><td class="nw">GET</td><td><code>/<wbr>api/<wbr>auth/<wbr>csrf</code></td><td>CSRF 쿠키 받기</td></tr><tr><td class="nw">POST</td><td><code>/<wbr>api/<wbr>auth/<wbr>login</code> · <code>/<wbr>api/<wbr>auth/<wbr>logout</code></td><td>로그인 · 로그아웃</td></tr><tr><td class="nw">GET</td><td><code>/<wbr>api/<wbr>me</code></td><td>로그인한 팀원</td></tr><tr><td class="nw">GET · PUT</td><td><code>/<wbr>api/<wbr>settings/<wbr>members</code></td><td>팀원 목록 (빠진 팀원은 지우지 않고 <code>is_active=false</code>)</td></tr><tr><td class="nw">GET · PUT</td><td><code>/<wbr>api/<wbr>settings/<wbr>rules</code></td><td>변경 공유 규칙 (규칙 id는 절대 안 바뀜)</td></tr><tr><td class="nw">GET · PUT</td><td><code>/<wbr>api/<wbr>settings/<wbr>thresholds</code></td><td>감지 기준값</td></tr><tr><td class="nw">GET · PUT</td><td><code>/<wbr>api/<wbr>settings/<wbr>notifications</code></td><td>알림 설정</td></tr><tr><td class="nw">GET</td><td><code>/<wbr>api/<wbr>settings/<wbr>connections</code></td><td>GitLab · MM 연결 상태</td></tr></tbody></table></div>
+<h3 id="오늘-확인하다-찾은-버그">오늘 확인하다 찾은 버그<a class="anchor" href="#오늘-확인하다-찾은-버그" aria-label="이 제목의 링크">#</a></h3>
+<p>CSRF 토큰 없이 로그인하면 공통 에러 형식이 아니라 <strong>Django 기본 HTML 403 페이지</strong>가 나왔다. CSRF 검사는 DRF가 아니라 Django가 먼저 하기 때문에 <code>exception_handler</code>까지 안 온다. → <code>backend/<wbr>config/<wbr>views.py</code>의 <code>csrf_failure</code>를 <code>CSRF_FAILURE_VIEW</code>로 등록해서 해결.</p>
+<p>교훈: 테스트에서 상태 코드(403)만 보면 이런 걸 못 잡는다. <strong>응답 본문까지</strong> 확인하기.</p>
+</section>
+<section><h2 id="5-꼭-이해해야-할-약속-항목-상태는-flink만-바꾼다"><span class="num">5<span class="dot">. </span></span><span>꼭 이해해야 할 약속: 항목 상태는 Flink만 바꾼다</span><a class="anchor" href="#5-꼭-이해해야-할-약속-항목-상태는-flink만-바꾼다" aria-label="이 제목의 링크">#</a></h2>
+<p>성현이 [확인함] 버튼을 누르면, 백엔드는 <strong>DB의 항목을 &quot;해결&quot;로 바꾸지 않는다.</strong> 대신:</p>
+<ol>
+<li>&quot;성현이 확인함 눌렀음&quot;을 <code>item_actions</code>에 기록</li>
+<li>Kafka(<code>events.collab</code>)에 그 사실을 편지로 넣음</li>
+<li>Flink가 편지를 읽고 항목을 닫음</li>
+</ol>
+<p><strong>이유</strong>: 버튼을 누른 바로 그 순간에 2시간 타이머가 울릴 수 있다. 백엔드와 Flink가 <strong>둘 다</strong> 상태를 바꾸면 &quot;해결됐는데 공백 알림이 가는&quot; 사고가 난다. 바꾸는 쪽을 Flink 하나로 정하면 Flink 안에서 순서대로 처리돼서 이런 일이 없다. 그래서 버튼 API는 200이 아니라 <strong>202 Accepted</strong>(&quot;접수했어요, 처리는 곧&quot;)를 돌려준다 (Kafka 명세 8장).</p>
+<div class="table" tabindex="0"><table><thead><tr><th class="nw">테이블</th><th class="nw">쓰는 쪽</th><th class="nw">오늘 만든 API로</th></tr></thead><tbody><tr><td class="nw">팀원·규칙·기준값·알림 설정</td><td class="nw">백엔드</td><td class="nw">✅ 읽기·쓰기</td></tr><tr><td class="nw">항목·이벤트·받는 사람</td><td class="nw">Flink</td><td class="nw">읽기만 (다음 단계)</td></tr><tr><td class="nw">버튼 기록</td><td class="nw">백엔드</td><td class="nw">다음 단계</td></tr><tr><td class="nw">보낸 알림</td><td class="nw">알림 서비스</td><td class="nw">12/11</td></tr></tbody></table></div>
+</section>
+<section><h2 id="6-아직-안-이어진-부분"><span class="num">6<span class="dot">. </span></span><span>아직 안 이어진 부분</span><a class="anchor" href="#6-아직-안-이어진-부분" aria-label="이 제목의 링크">#</a></h2>
+<p>테이블은 다 만들었지만 <strong>아직 서로 연결되지 않은 선</strong>이 세 개 있다.</p>
+<ol>
+<li><strong>Flink는 아직 DB를 안 쓴다.</strong> 감지 결과는 Kafka(<code>gaps.events</code>)로만 나간다. 그래서 다음 항목 조회 API는 처음엔 <strong>가짜 데이터(픽스처)</strong>로 개발한다. → MM으로 성현에게 확인함, <strong>12/11부터 DB에 씀</strong> (8장)</li>
+<li><strong>Flink는 설정을 아직 <code>config/*.json</code>에서 읽는다.</strong> 설정 API로 규칙을 바꿔도 Flink엔 반영 안 됨. 나중에 Flink가 DB를 읽게 바뀌어야 한다. 그때를 대비해 <code>load_config</code>가 <strong>규칙 id를 json과 똑같이</strong> 맞춰 둠 (규칙 id가 Flink의 <code>item_key</code>에 들어가기 때문)</li>
+<li><strong>알림 서비스(④)와 화면(⑥)이 아직 없다.</strong></li>
+</ol>
+</section>
+<section><h2 id="7-다음-단계와-공부-순서"><span class="num">7<span class="dot">. </span></span><span>다음 단계와 공부 순서</span><a class="anchor" href="#7-다음-단계와-공부-순서" aria-label="이 제목의 링크">#</a></h2>
+<h3 id="다음-단계">다음 단계<a class="anchor" href="#다음-단계" aria-label="이 제목의 링크">#</a></h3>
+<div class="code diagram"><button class="copy" type="button">복사</button><pre tabindex="0"><code> <i>다</i><i>음</i> <i>이</i><i>슈</i>   GET /api/items/{id}, GET /api/me/items      ← Flink <i>결</i><i>과</i><i>를</i> <i>화</i><i>면</i><i>에</i> <i>보</i><i>여</i><i>주</i><i>기</i>
+     ↓
+            POST /api/items/{id}/actions               ← <i>버</i><i>튼</i> → Kafka (5<i>장</i><i>의</i> <i>약</i><i>속</i>)
+     ↓
+ 12/11      notifier: gaps.events <i>읽</i><i>어</i><i>서</i> MM <i>알</i><i>림</i>        ← ④ <i>채</i><i>우</i><i>기</i></code></pre></div>
+<blockquote class="note"><p>일정표는 8장(성현 답장 반영)이 최신이다.</p>
+</blockquote>
+<h3 id="공부-순서-추천">공부 순서 추천<a class="anchor" href="#공부-순서-추천" aria-label="이 제목의 링크">#</a></h3>
+<ol>
+<li><code>backend/<wbr>tests/<wbr>test_settings.py</code> 먼저 읽기. &quot;무엇을 해야 하는가&quot;가 제일 짧게 적혀 있다</li>
+<li><code>backend/<wbr>members/<wbr>views.py</code>의 <code>RuleSettingsView</code>에서 그 테스트가 어떻게 통과하는지 따라가기</li>
+<li>Swagger(<a href="http://localhost:8001/api/docs">http://localhost:8001/api/docs</a>)에서 직접 눌러 보기</li>
+</ol>
+<h3 id="직접-해보기">직접 해보기<a class="anchor" href="#직접-해보기" aria-label="이 제목의 링크">#</a></h3>
+<div class="code"><button class="copy" type="button">복사</button><pre tabindex="0"><code><span class="hljs-comment"># 컨테이너 띄우기</span>
+docker compose up <span class="hljs-attr">-d</span> <span class="hljs-attr">--build</span> postgres backend
+docker compose <span class="hljs-built_in">exec</span> backend python manage.py load_config <span class="hljs-attr">--password</span> &lt;비번&gt;
+
+<span class="hljs-comment"># DB 직접 보기</span>
+docker compose <span class="hljs-built_in">exec</span> postgres psql <span class="hljs-attr">-U</span> sotong <span class="hljs-attr">-d</span> sotong <span class="hljs-attr">-c</span> <span class="hljs-string">&#x27;select * from rules;&#x27;</span>
+
+<span class="hljs-comment"># Django 셸에서 ORM 연습</span>
+docker compose <span class="hljs-built_in">exec</span> backend python manage.py shell
+&gt;&gt;&gt; from members.models import Member
+&gt;&gt;&gt; Member.objects.filter(member_roles__role_id=<span class="hljs-string">&quot;frontend&quot;</span>)</code></pre></div>
+<p><strong>연습 과제</strong> (쉬운 순서)</p>
+<ol>
+<li>Django 셸에서 성현의 역할을 ORM으로 조회해 보기</li>
+<li><code>NotificationSettingsSerializer</code>에 <code>quiet_start == quiet_end</code>면 에러를 내는 <code>validate</code> 추가하고 테스트 하나 쓰기</li>
+<li>다음에 만들 <code>GET /<wbr>api/<wbr>items/{id}</code>의 View·Serializer 모양을 먼저 직접 짜 보기</li>
+</ol>
+</section>
+<section><h2 id="8-성현-답장-반영-바뀐-계획-129-저녁"><span class="num">8<span class="dot">. </span></span><span>성현 답장 반영: 바뀐 계획 (12/9 저녁)</span><a class="anchor" href="#8-성현-답장-반영-바뀐-계획-129-저녁" aria-label="이 제목의 링크">#</a></h2>
+<p>#9 백엔드 MR은 develop에 머지됨. 원격·로컬 <code>feature/<wbr>9-backend-init</code> 브랜치 삭제 완료.</p>
+<h3 id="성현에게-물어본-것과-답">성현에게 물어본 것과 답<a class="anchor" href="#성현에게-물어본-것과-답" aria-label="이 제목의 링크">#</a></h3>
+<div class="table" tabindex="0"><table><thead><tr><th>질문</th><th>성현 답</th><th>지금 코드</th></tr></thead><tbody><tr><td>Flink가 DB에 언제부터 쓰나</td><td><strong>12/11(금)부터</strong> <code>items</code> · <code>item_recipients</code> · <code>item_commits</code> · <code>events</code>에 진짜 데이터. 그 전엔 가짜 데이터로 개발, <strong>형식은 명세서와 똑같이</strong></td><td>—</td></tr><tr><td>(같이 온 조건)</td><td><code>items.item_key</code> UNIQUE 꼭 유지 (Flink가 이걸로 upsert)</td><td>✅ <code>items/<wbr>models.py</code> <code>unique=True</code></td></tr><tr><td><code>sent_notifications.item_id</code> NULL 허용</td><td>좋음. <code>item_key</code>는 NOT NULL, <code>item_id</code>는 NULL 허용. DB 붙으면 <code>item.id</code> 채워서 보냄</td><td>✅</td></tr><tr><td><code>message_id</code> 길이</td><td>varchar(120) 이상이면 됨</td><td>✅ <code>max_length=120</code></td></tr><tr><td>Flink가 설정을 DB에서 읽게</td><td>DB 쓰기 작업에서 같이 바꿈 (60초마다 다시 읽기). 규칙 id 1~5 그대로 씀</td><td>✅ <code>load_config</code>가 id 유지</td></tr><tr><td>컬럼 피드백</td><td><code>models.py</code> 보고 <strong>따로 말해줌</strong></td><td>⏳ 기다리는 중</td></tr></tbody></table></div>
+<h3 id="바뀐-일정">바뀐 일정<a class="anchor" href="#바뀐-일정" aria-label="이 제목의 링크">#</a></h3>
+<div class="code diagram"><button class="copy" type="button">복사</button><pre tabindex="0"><code>12/10(<i>목</i>)  <i>항</i><i>목</i> <i>조</i><i>회</i> API + <i>버</i><i>튼</i> API        ← <i>가</i><i>짜</i> <i>데</i><i>이</i><i>터</i><i>로</i> <i>개</i><i>발</i>
+12/11(<i>금</i>)  Flink<i>가</i> DB<i>에</i> <i>진</i><i>짜</i> <i>데</i><i>이</i><i>터</i> <i>쓰</i><i>기</i> <i>시</i><i>작</i> (<i>성</i><i>현</i>)
+           → <i>가</i><i>짜</i> <i>데</i><i>이</i><i>터</i> <i>지</i><i>우</i><i>고</i> <i>진</i><i>짜</i><i>로</i> <i>확</i><i>인</i> + <i>알</i><i>림</i> <i>서</i><i>비</i><i>스</i> <i>시</i><i>작</i></code></pre></div>
+<div class="table" tabindex="0"><table><thead><tr><th class="nw">날짜</th><th>은아</th><th>성현</th></tr></thead><tbody><tr><td class="nw">12/10 (목)</td><td>항목 조회 API (<code>/<wbr>api/<wbr>items/{id}</code>, <code>/<wbr>api/<wbr>me/<wbr>items</code>), 버튼 API, 가짜 데이터 명령</td><td>Flink → DB 쓰기 작업</td></tr><tr><td class="nw">12/11 (금)</td><td>가짜 → 진짜 데이터로 확인, 알림 서비스(<code>gaps.events</code> → MM) 시작</td><td>Flink DB 쓰기 시작, 설정 테이블 읽기</td></tr><tr><td class="nw">12/12</td><td>알림 서비스 마무리, 팀 현황·진행 지표</td><td></td></tr><tr><td class="nw">12/13~14</td><td>에이전트</td><td></td></tr><tr><td class="nw">12/15</td><td>리플레이로 통합 확인, 버퍼</td><td></td></tr><tr><td class="nw">12/16</td><td><strong>MVP 마감</strong></td><td></td></tr></tbody></table></div>
+<h3 id="가짜-데이터픽스처-만드는-원칙">가짜 데이터(픽스처) 만드는 원칙<a class="anchor" href="#가짜-데이터픽스처-만드는-원칙" aria-label="이 제목의 링크">#</a></h3>
+<p>목표: <strong>금요일에 진짜 데이터로 갈아탈 때 코드는 안 바꾸고 데이터만 바꾼다.</strong></p>
+<ul>
+<li><code>item_key</code>는 Flink 규칙 그대로 만든다<ul>
+<li>변경(확정): <code>change:{project_id}:{rule_id}:{첫 커밋 sha}</code> → 예: <code>change:1515083:1:a1b2c3d</code></li>
+<li>리뷰: <code>review:{project_id}:{mr_iid}:{리뷰어 member_id}:{계기}</code> → 예: <code>review:1515083:7:2:assign</code></li>
+</ul>
+</li>
+<li>응답 모양은 API 명세서 예시를 그대로 따른다 (성현 요청)</li>
+<li>개발용 명령 하나(<code>load_fixtures</code> 같은 것)로 넣고 지울 수 있게 만든다</li>
+</ul>
+<h3 id="지켜야-할-것-flink와의-약속">지켜야 할 것 (Flink와의 약속)<a class="anchor" href="#지켜야-할-것-flink와의-약속" aria-label="이 제목의 링크">#</a></h3>
+<ul>
+<li><code>items.item_key</code> UNIQUE 절대 빼지 않기</li>
+<li>규칙 id 1~5 바꾸지 않기 (<code>item_key</code> 안에 들어감)</li>
+<li><code>items</code> · <code>events</code> 테이블 모양을 바꿀 땐 성현과 먼저 얘기하기. 금요일 이후엔 양쪽을 같이 고쳐야 한다</li>
+<li>항목 상태(<code>status</code>)는 백엔드가 바꾸지 않는다. 버튼은 <code>item_actions</code> 기록 + Kafka 발행만 (5장)</li>
+</ul>
+<h3 id="다음-할-일-체크리스트">다음 할 일 체크리스트<a class="anchor" href="#다음-할-일-체크리스트" aria-label="이 제목의 링크">#</a></h3>
+<ul>
+<li><input disabled="" type="checkbox"> 성현 컬럼 피드백 오면 내일 작업 <strong>전에</strong> 반영</li>
+<li><input disabled="" type="checkbox"> 항목 조회 API 이슈 만들기 → 브랜치 <code>feature/{이슈번호}-item-api</code></li>
+<li><input disabled="" type="checkbox"> 가짜 데이터 명령 만들기 (명세서 예시 기준)</li>
+<li><input disabled="" type="checkbox"> <code>GET /<wbr>api/<wbr>items/{id}</code>, <code>GET /<wbr>api/<wbr>me/<wbr>items</code> + <code>available_actions</code> 테스트</li>
+<li><input disabled="" type="checkbox"> <code>POST /<wbr>api/<wbr>items/{id}/<wbr>actions</code> (202, <code>item_actions</code> → MM share → <code>events.collab</code>)</li>
+</ul>
+</section>
+<section><h2 id="9-내일1211-할-일-1210-저녁-정리"><span class="num">9<span class="dot">. </span></span><span>내일(12/11) 할 일 (12/10 저녁 정리)</span><a class="anchor" href="#9-내일1211-할-일-1210-저녁-정리" aria-label="이 제목의 링크">#</a></h2>
+<h3 id="성현과-상의할-것">성현과 상의할 것<a class="anchor" href="#성현과-상의할-것" aria-label="이 제목의 링크">#</a></h3>
+<ul>
+<li><input disabled="" type="checkbox"> <strong>해결 조건 ③ &quot;언급&quot; 인정 기준 다시 정하기</strong> (판정규칙정리 6장)<ul>
+<li>지금 규칙: 팀 채널 메시지에 그 항목의 MR 링크나 이슈 번호(<code>#12</code>, <code>!7</code>)가 있으면 누가 썼든 &quot;공유됨&quot;으로 보고 자동 해결</li>
+<li>문제: 닫을 목적이 아닌 메시지도 닫힌다. 예) &quot;#12 그거 아직 진행 중이에요&quot;, &quot;#12 관련 질문 있어요&quot;</li>
+<li>봇 글(알림)은 성현 쪽 정규화에서 <code>소통비서:</code> 형식으로 구분해서 해결 신호로 안 쓰게 처리돼 있음 → 이건 해결됨</li>
+<li>상의할 후보<ol>
+<li>영향받는 사람이 쓴 메시지만 인정 (지금은 아무나)</li>
+<li>번호 + 공유를 뜻하는 말이 같이 있을 때만 인정 (예: 반영, 공유, 확인, 머지)</li>
+<li>바로 닫지 않고 &quot;공유된 것 같아요&quot; 표시만 → 사람이 [확인함]으로 닫기</li>
+<li>MVP는 그대로 두고 오탐은 [관련 없어요] 기록으로 측정, 확장에서 LLM 판단</li>
+</ol>
+</li>
+<li>정해지면 판정규칙정리 6장 ③과 156줄 설명, 팀 약속 2번을 같이 고친다</li>
+</ul>
+</li>
+</ul>
+<h3 id="내-작업">내 작업<a class="anchor" href="#내-작업" aria-label="이 제목의 링크">#</a></h3>
+<ul>
+<li><input disabled="" type="checkbox"> 알림 서비스 MR(#13) 올리고 성현 리뷰 받기<ul>
+<li>Kafka 명세 7장에 추가한 규칙(닫힘 알림은 공백 알림이 나간 항목만, 조용한 시간엔 아침 요약) 확인받기</li>
+</ul>
+</li>
+<li><input disabled="" type="checkbox"> <code>.env</code>에 <code>MM_INCOMING_WEBHOOK_URL</code>(팀 채널) 넣고 실제 채널에 알림이 올라가는지 확인</li>
+<li><input disabled="" type="checkbox"> Flink가 DB에 쓴 진짜 데이터로 확인<ul>
+<li><code>load_fixtures --clear</code>로 가짜 항목 지우기</li>
+<li>리플레이 → <code>/<wbr>api/<wbr>me/<wbr>items</code>, <code>/<wbr>api/<wbr>items/{id}</code> 응답 확인</li>
+<li>버튼 → Kafka 발행 → Flink가 닫는지 (<code>dismissed_at</code> 포함)</li>
+<li>같은 리플레이로 알림 서비스가 <code>gaps.events</code>를 받아 알림·닫힘 알림을 올리는지</li>
+</ul>
+</li>
+</ul>
+</section>
+<section><h2 id="10-12101211에-생긴-것-폴더별로-보기-1213-정리"><span class="num">10<span class="dot">. </span></span><span>12/10~12/11에 생긴 것: 폴더별로 보기 (12/13 정리)</span><a class="anchor" href="#10-12101211에-생긴-것-폴더별로-보기-1213-정리" aria-label="이 제목의 링크">#</a></h2>
+<p>12/9엔 &quot;테이블 + 설정 API&quot;까지였다. 12/10~12/11 이틀 동안 <strong>#11~#16이 전부 develop에 머지</strong>되면서 2장 그림의 선이 거의 다 이어졌다.</p>
+<div class="code diagram"><button class="copy" type="button">복사</button><pre tabindex="0"><code> GitLab · MM ─→ ① receiver ─→ ② normalizer ──────→ ③ detector (Flink) ─→ gaps.events ─→ ④ notifier ─→ MM <i>팀</i> <i>채</i><i>널</i>
+                                  │ <i>팀</i><i>원</i> <i>표</i> <i>읽</i><i>기</i> (#15)    │ <i>설</i><i>정</i> <i>읽</i><i>기</i> · <i>항</i><i>목</i> <i>쓰</i><i>기</i> (#12)              <i>✅</i> (#13)
+                                  ▼                       ▼  <i>재</i><i>시</i><i>작</i> <i>땐</i> <i>열</i><i>린</i> <i>항</i><i>목</i> <i>읽</i><i>어</i><i>서</i> <i>복</i><i>구</i> (#14)
+                              ┌──────────────── PostgreSQL ────────────────┐
+                              └─────────────────────────────────────────────┘
+                                                  ▲ <i>읽</i><i>기</i> · <i>버</i><i>튼</i> <i>기</i><i>록</i>
+                                          ⑤ backend (Django) ── <i>버</i><i>튼</i> → events.collab (#11)</code></pre></div>
+<div class="table" tabindex="0"><table><thead><tr><th class="nw">날짜</th><th class="nw">이슈</th><th class="nw">누가</th><th>한 일</th></tr></thead><tbody><tr><td class="nw">12/10</td><td class="nw">#11</td><td class="nw">은아</td><td>항목 API (나의 현황 · 공백 상세 · 버튼), 버튼 → <code>events.collab</code> 발행, 가짜 데이터 명령</td></tr><tr><td class="nw">12/10</td><td class="nw">#12</td><td class="nw">성현</td><td><strong>Flink가 설정을 DB에서 읽고 항목·이벤트를 DB에 씀</strong> (8장의 &quot;12/11부터&quot;가 하루 당겨짐)</td></tr><tr><td class="nw">12/10</td><td class="nw">#13</td><td class="nw">은아</td><td>알림 서비스 (<code>gaps.events</code> → MM), 조용한 시간 아침 요약</td></tr><tr><td class="nw">12/11</td><td class="nw">#14</td><td class="nw">성현</td><td>Flink 잡이 재시작되면 DB에서 열린 항목을 읽어 타이머 복구</td></tr><tr><td class="nw">12/11</td><td class="nw">#15</td><td class="nw">성현</td><td>정규화도 팀원 표를 DB에서 읽음, 봇 글(<code>[소통 비서]</code>로 시작)은 버림</td></tr><tr><td class="nw">12/11</td><td class="nw">#16</td><td class="nw">성현</td><td><strong>전달됨·확인함 분리 + 확인 요청</strong> (11장. 백엔드가 아직 못 따라감)</td></tr></tbody></table></div>
+<h3 id="폴더별로-새로-생긴-것">폴더별로 새로 생긴 것<a class="anchor" href="#폴더별로-새로-생긴-것" aria-label="이 제목의 링크">#</a></h3>
+<p><strong><code>backend/<wbr>items/</code>: 항목 API (#11)</strong></p>
+<div class="table" tabindex="0"><table><thead><tr><th>파일</th><th>하는 일</th><th>DRF로 말하면</th></tr></thead><tbody><tr><td><code>views.py</code></td><td><code>MeItemsView</code>(<code>GET /<wbr>api/<wbr>me/<wbr>items</code>), <code>ItemDetailView</code>(<code>GET /<wbr>api/<wbr>items/{id}</code>), <code>ItemActionView</code>(<code>POST /<wbr>api/<wbr>items/{id}/<wbr>actions</code>)</td><td>APIView 3개</td></tr><tr><td><code>serializers.py</code></td><td>응답 모양, 버튼 요청 검증</td><td>Serializer</td></tr><tr><td><code>presenters.py</code></td><td>화면용 계산: 누를 수 있는 버튼(<code>available_actions</code>), 닫힌 이유 문장, 타임라인, 공유 문구(<code>share_text</code>)</td><td>View·Serializer에서 빼낸 순수 함수. 테스트하기 쉬움</td></tr><tr><td><code>publish.py</code></td><td>버튼 기록을 Kafka <code>events.collab</code>으로 보내기, MM에 글 올리기(<code>post_to_mm</code>)</td><td>DRF 밖. 외부로 나가는 것만 모음</td></tr><tr><td><code>management/<wbr>commands/<wbr>load_fixtures.py</code></td><td>가짜 항목 넣기 · <code>--clear</code>로 지우기</td><td>Django 관리 명령</td></tr><tr><td><code>management/<wbr>commands/<wbr>publish_actions.py</code></td><td>Kafka가 죽어서 못 보낸 버튼 기록 다시 보내기</td><td>〃</td></tr><tr><td><code>migrations/<wbr>0002_recipient_dismissed_at.py</code></td><td>받는 사람마다 &quot;빠짐&quot; 시각</td><td>Migration</td></tr></tbody></table></div>
+<p>버튼 하나 따라가기 (<code>ItemActionView.post</code>):</p>
+<div class="code diagram"><button class="copy" type="button">복사</button><pre tabindex="0"><code>POST /api/items/12/actions  {&quot;action&quot;: &quot;acknowledge&quot;}
+ ├─ 1. <i>닫</i><i>힌</i> <i>항</i><i>목</i><i>이</i><i>면</i> 409, <i>이</i> <i>사</i><i>람</i><i>이</i> <i>못</i> <i>누</i><i>르</i><i>는</i> <i>버</i><i>튼</i><i>이</i><i>면</i> 403   ← presenters.available_actions
+ ├─ 2. item_actions<i>에</i> <i>한</i> <i>줄</i> <i>기</i><i>록</i> (<i>이</i> id<i>가</i> action_id)
+ ├─ 3. [<i>지</i><i>금</i> <i>공</i><i>유</i><i>하</i><i>기</i>]<i>면</i> MM<i>에</i> <i>먼</i><i>저</i> <i>올</i><i>림</i>. <i>실</i><i>패</i><i>하</i><i>면</i> 502
+ ├─ 4. events.collab<i>에</i> <i>발</i><i>행</i>. <i>실</i><i>패</i><i>해</i><i>도</i> 202 (publish_actions<i>가</i> <i>나</i><i>중</i><i>에</i> <i>다</i><i>시</i> <i>보</i><i>냄</i>)
+ └─ 202 Accepted                                         ← <i>상</i><i>태</i><i>는</i> Flink<i>가</i> <i>바</i><i>꾼</i><i>다</i> (5<i>장</i>)</code></pre></div>
+<p><strong><code>backend/<wbr>notifier/</code>: 알림 서비스 (#13)</strong></p>
+<div class="table" tabindex="0"><table><thead><tr><th>파일</th><th>하는 일</th></tr></thead><tbody><tr><td><code>management/<wbr>commands/<wbr>run_notifier.py</code></td><td><code>gaps.events</code>를 계속 읽는 별도 프로세스. compose 서비스 <code>notifier</code>로 뜬다</td></tr><tr><td><code>service.py</code></td><td>메시지 하나 처리: 중복(<code>message_id</code>)이면 건너뜀 → 조용한 시간이면 보류(<code>held</code>) → 아니면 MM에 올림. 30초마다 보류분 아침 요약</td></tr><tr><td><code>messages.py</code></td><td>MM에 올릴 문구 (공백 알림 · 닫힘 알림 · 아침 요약)</td></tr><tr><td><code>management/<wbr>commands/<wbr>retry_notifications.py</code></td><td>MM 게시 실패(<code>failed</code>)한 알림 다시 보내기</td></tr><tr><td><code>migrations/<wbr>0002_notification_payload.py</code></td><td>받은 메시지 원본 저장 (보류했다가 나중에 문구를 만들려고)</td></tr></tbody></table></div>
+<p><strong><code>backend/<wbr>members/<wbr>migrations/<wbr>0003_member_emails.py</code></strong>: 팀원 이메일 목록. GitLab 커밋의 작성자 이메일로 팀원을 찾는 데 쓴다 (#11).</p>
+<p><strong><code>pipeline/<wbr>detector/<wbr>store.py</code>: Flink ↔ DB (#12, #14)</strong></p>
+<ul>
+<li>설정 읽기: <code>members</code>·<code>rules</code>·<code>detection_settings</code> 등을 시작할 때 + 60초마다</li>
+<li>쓰기: <code>events</code>, <code>items</code>, <code>item_recipients</code>, <code>item_commits</code>. 전부 &quot;이미 있으면 덮어쓰기/건너뛰기&quot;라 같은 이벤트를 또 처리해도 줄이 안 늘어난다 (멱등)</li>
+<li>복구: 잡이 다시 뜨면 열린 항목(<code>waiting</code>·<code>shared</code>·<code>gap</code>)을 읽어 타이머를 다시 건다</li>
+<li><strong>은아가 칸을 추가하기 전이면 그 칸은 건너뛰고 쓴다</strong>: <code>delivered_at</code>, <code>confirm_wait_minutes</code> 같은 칸이 DB에 생기면 60초 안에 알아서 쓰기 시작 (11장과 연결)</li>
+</ul>
+<p><strong><code>pipeline/<wbr>normalizer/<wbr>members.py</code>: 정규화의 팀원 표 (#15)</strong>. DB <code>members</code>에서 읽고 60초마다 갱신. 표에 없는 계정은 <code>member_id: null</code>(봇 취급).</p>
+<p><strong><code>scripts/<wbr>replay_db_reset.sql</code></strong>: 리플레이 전에 샘플 프로젝트(1234) 데이터만 지우는 SQL. 실제 프로젝트 데이터는 안 건드린다.</p>
+<h3 id="1210-체크리스트9장-결과">12/10 체크리스트(9장) 결과<a class="anchor" href="#1210-체크리스트9장-결과" aria-label="이 제목의 링크">#</a></h3>
+<ul>
+<li><input checked="" disabled="" type="checkbox"> 알림 서비스 MR(#13) → 12/11 머지</li>
+<li><input checked="" disabled="" type="checkbox"> 언급 인정 기준 → <strong>12/11 결정: 글 내용이 아니라 글쓴이로 판단</strong> (11장)</li>
+<li><input disabled="" type="checkbox"> <code>.env</code>의 <code>MM_INCOMING_WEBHOOK_URL</code> → <strong>아직 비어 있음</strong>. 그래서 알림·[지금 공유하기]가 실제 채널에 안 올라간다 (알림은 <code>failed</code>로 쌓이고 공유는 502)</li>
+<li><input disabled="" type="checkbox"> 진짜 데이터로 끝에서 끝까지 확인 → 아직</li>
+</ul>
+</section>
+<section><h2 id="11-16-전달확인-분리-백엔드가-따라가야-할-것"><span class="num">11<span class="dot">. </span></span><span>#16 전달·확인 분리: 백엔드가 따라가야 할 것</span><a class="anchor" href="#11-16-전달확인-분리-백엔드가-따라가야-할-것" aria-label="이 제목의 링크">#</a></h2>
+<blockquote class="old"><p><strong>12/14 기준 폐기.</strong> 전달·확인 분리는 v2.0에서 없어졌다. 13장 참고</p>
+</blockquote>
+<h3 id="무엇이-바뀌었나-판정규칙정리--kafka-명세-v12">무엇이 바뀌었나 (판정규칙정리 · Kafka 명세 v1.2)<a class="anchor" href="#무엇이-바뀌었나-판정규칙정리--kafka-명세-v12" aria-label="이 제목의 링크">#</a></h3>
+<p>전에는 &quot;누가 링크를 공유하면 닫힘&quot;이었다. 이제 소통을 <strong>두 단계</strong>로 본다.</p>
+<div class="table" tabindex="0"><table><thead><tr><th class="nw">단계</th><th>뜻</th><th>저장 칸</th></tr></thead><tbody><tr><td class="nw">전달</td><td>바꾼 사람이 <strong>알렸다</strong> (@멘션 + 번호로 공유, [전달했어요], [지금 공유하기], 우리 공백 알림)</td><td><code>item_recipients.delivered_at</code> (새 칸)</td></tr><tr><td class="nw">확인</td><td>알아야 할 사람이 <strong>알았다</strong> ([확인함], MR 코멘트·승인, MM에서 번호 언급)</td><td><code>item_recipients.acknowledged_at</code></td></tr></tbody></table></div>
+<div class="code diagram"><button class="copy" type="button">복사</button><pre tabindex="0"><code>waiting ─ <i>바</i><i>꾼</i> <i>사</i><i>람</i><i>이</i> <i>모</i><i>두</i><i>에</i><i>게</i> <i>전</i><i>달</i> ──→ shared ─┐
+   └─ 2<i>시</i><i>간</i><i>까</i><i>지</i> <i>전</i><i>달</i> <i>안</i> <i>된</i> <i>사</i><i>람</i> <i>있</i><i>음</i> → <i>공</i><i>백</i> <i>알</i><i>림</i> → gap ─┤  4<i>시</i><i>간</i> <i>확</i><i>인</i> <i>없</i><i>으</i><i>면</i> <i>확</i><i>인</i> <i>요</i><i>청</i> 1<i>번</i>
+                                       <i>알</i><i>아</i><i>야</i> <i>할</i> <i>사</i><i>람</i> <i>모</i><i>두</i> <i>확</i><i>인</i> → resolved</code></pre></div>
+<ul>
+<li>상태가 4개 → <strong>5개</strong>: <code>shared</code>(전달됨, 확인 기다림) 추가</li>
+<li>바꾼 사람의 공유만으로는 <strong>닫히지 않는다</strong>. [전달했어요]·[지금 공유하기]도 이제 &quot;전달&quot;일 뿐</li>
+<li><code>gaps.events</code>에 <strong><code>confirm_requested</code></strong>(확인 요청) 추가. <code>gap_opened</code> 없이 <code>confirm_requested</code> → <code>gap_closed</code>로 올 수도 있다</li>
+<li><strong>언급 기준(9장 숙제의 답)</strong>: MM 글은 <strong>글쓴이로</strong> 판단. 알아야 할 사람이 쓰면 확인(질문이어도), 바꾼 사람이 @멘션하면 그 사람에게 전달, 나머지·봇 글은 무시</li>
+<li>변경 (추측)은 &quot;최근 작업자&quot; 대신 <strong>AI 에이전트가 diff를 보고 판단</strong> (12/17~ 확장, 은아 담당). 형식만 Kafka 명세 7-1장에 정해 둠</li>
+</ul>
+<h3 id="지금-백엔드와-안-맞는-곳">지금 백엔드와 안 맞는 곳<a class="anchor" href="#지금-백엔드와-안-맞는-곳" aria-label="이 제목의 링크">#</a></h3>
+<p>성현 쪽 코드는 12/11에 다 바뀌었고, 백엔드는 #13 시점 그대로다. Flink는 칸이 없으면 건너뛰게 만들어 둬서 <strong>당장 깨지진 않지만, 화면·알림이 틀린 값을 보여준다.</strong></p>
+<div class="table" tabindex="0"><table><thead><tr><th>어디</th><th>지금</th><th>바꿔야 할 것</th></tr></thead><tbody><tr><td><code>items/<wbr>models.py</code> <code>Status</code></td><td>4개</td><td><code>SHARED = &quot;shared&quot;</code> 추가. 안 하면 Flink가 쓴 <code>shared</code> 항목을 Django가 모르는 값으로 읽는다</td></tr><tr><td><code>items/<wbr>models.py</code> <code>ItemRecipient</code></td><td><code>delivered_at</code> 없음</td><td><code>delivered_at</code> 칸 + 마이그레이션. 생기면 Flink가 60초 안에 쓰기 시작</td></tr><tr><td><code>members/<wbr>models.py</code> <code>DetectionSettings</code></td><td><code>confirm_wait_minutes</code> 없음</td><td>칸 추가(기본 240) + 기준값 API·Serializer에 노출</td></tr><tr><td><code>items/<wbr>presenters.py</code> <code>available_actions</code></td><td>열린 항목이면 바꾼 사람에게 버튼 전부</td><td><code>shared</code>·<code>gap</code>이면 바꾼 사람은 [관련 없어요]만. <code>OPEN</code>에 <code>shared</code> 넣기</td></tr><tr><td><code>items/<wbr>presenters.py</code> 닫힌 이유·타임라인</td><td><code>delivered</code>·<code>share</code>가 &quot;닫은 신호&quot;로 들어 있음</td><td>이제 닫는 신호가 아님. &quot;전달됨&quot; 단계로 보여주기</td></tr><tr><td><code>notifier/<wbr>models.py</code> <code>NotificationType</code></td><td><code>gap_opened</code>·<code>gap_closed</code></td><td><code>confirm_requested</code> 추가. 지금은 &quot;모르는 type&quot;으로 <strong>건너뛰어서 확인 요청이 안 나간다</strong></td></tr><tr><td><code>notifier/<wbr>service.py</code></td><td>닫힘 알림은 <code>gap_opened</code>가 <code>sent</code>일 때만</td><td><code>confirm_requested</code>가 나간 항목도 닫힘 알림 대상. 조용한 시간 보류도 같은 방식</td></tr><tr><td><code>notifier/<wbr>messages.py</code></td><td>확인 요청 문구 없음</td><td>판정규칙정리의 예시 문구대로 추가</td></tr><tr><td><code>notifier/<wbr>messages.py</code> 공백 알림·아침 요약</td><td>맨 앞이 <code>@성현 …</code>, <code>🌙 …</code></td><td><strong>맨 앞에 <code>[소통 비서]</code> 붙이기</strong> (아래)</td></tr><tr><td><code>API명세서.md</code> · <code>docs/<wbr>openapi.json</code></td><td>상태 4개</td><td><code>shared</code>, <code>delivered_at</code>, <code>confirm_wait_minutes</code> 반영</td></tr></tbody></table></div>
+<p><strong><code>[소통 비서]</code> 접두어가 중요한 이유</strong>: 정규화는 <code>[소통 비서]</code>로 <strong>시작하는</strong> 글만 봇 글로 버린다. 그런데 지금 공백 알림은 <code>@성현 은아님이 …</code>로 시작해서 안 버려진다. MM Incoming 웹훅 글은 웹훅을 만든 사람 계정으로 기록되기 때문에, 웹훅을 은아가 만들었다면 정규화가 이 알림을 <strong>은아가 쓴 글</strong>로 읽는다. 새 언급 기준에선 &quot;바꾼 사람(은아) + @멘션 + 번호&quot; = 전달이라, 우리 알림이 다시 전달 신호로 들어가는 셈이다. 닫힘 알림과 [지금 공유하기] 문구는 이미 <code>[소통 비서]</code>로 시작한다.</p>
+<h3 id="성현과-맞출-것">성현과 맞출 것<a class="anchor" href="#성현과-맞출-것" aria-label="이 제목의 링크">#</a></h3>
+<ul>
+<li><input disabled="" type="checkbox"> <code>delivered_at</code>·<code>shared</code>·<code>confirm_wait_minutes</code> 마이그레이션 넣는 날을 알려주기 (Flink는 칸이 생기면 자동으로 씀)</li>
+<li><input disabled="" type="checkbox"> <code>confirm_requested</code> 메시지 예시 하나 받아서 테스트 픽스처로 쓰기</li>
+<li><input disabled="" type="checkbox"> <code>load_fixtures</code> 가짜 데이터에 <code>shared</code> 항목 추가할지 (진짜 데이터가 이미 들어오니 필요 없을 수도)</li>
+</ul>
+</section>
+<section><h2 id="12-남은-일정과-할-일-1213-기준"><span class="num">12<span class="dot">. </span></span><span>남은 일정과 할 일 (12/13 기준)</span><a class="anchor" href="#12-남은-일정과-할-일-1213-기준" aria-label="이 제목의 링크">#</a></h2>
+<blockquote class="old"><p><strong>12/14 기준 폐기.</strong> 14장이 최신</p>
+</blockquote>
+<p>8장 일정에서 바뀐 점: Flink DB 쓰기가 하루 일찍(12/10) 끝났고, <strong>에이전트는 MVP에서 빠져 12/17~ 확장</strong>으로 갔다. 대신 #16을 백엔드가 따라가는 일이 새로 생겼다.</p>
+<div class="table" tabindex="0"><table><thead><tr><th class="nw">날짜</th><th>은아</th><th class="nw">성현</th></tr></thead><tbody><tr><td class="nw">12/13~14</td><td>#16 따라가기 (11장 표). 모델·마이그레이션 → 버튼 규칙 → 알림 <code>confirm_requested</code> → 명세서</td><td class="nw">화면 (⑥)</td></tr><tr><td class="nw">12/15</td><td><code>MM_INCOMING_WEBHOOK_URL</code> 넣고 리플레이로 끝에서 끝까지 확인, 팀 현황·진행 지표</td><td class="nw">화면 연결</td></tr><tr><td class="nw">12/16</td><td><strong>MVP 마감</strong></td><td class="nw"></td></tr><tr><td class="nw">12/17~</td><td>변경 (추측) 에이전트 (<code>infer.requests</code> → LLM → <code>infer_result</code>)</td><td class="nw">Flink 쪽 추측 항목</td></tr></tbody></table></div>
+<h3 id="끝에서-끝까지-확인-순서-1215">끝에서 끝까지 확인 순서 (12/15)<a class="anchor" href="#끝에서-끝까지-확인-순서-1215" aria-label="이 제목의 링크">#</a></h3>
+<p><code>pipeline/<wbr>detector/<wbr>README.md</code>의 &quot;Kafka로 리플레이&quot;를 그대로 따라 하고, 백엔드 쪽만 더 본다.</p>
+<ol>
+<li><code>scripts/<wbr>replay_db_reset.sql</code> → 샘플 넣기 → <code>gaps.events</code> <strong>13줄</strong> (<code>gap_opened</code> · <code>confirm_requested</code> · <code>gap_closed</code>)</li>
+<li>DB: <code>items</code> 11 · <code>item_recipients</code> 11 · <code>item_commits</code> 8 · <code>events</code> 25</li>
+<li><code>/<wbr>api/<wbr>me/<wbr>items</code>, <code>/<wbr>api/<wbr>items/{id}</code>: 변경 E가 <code>shared</code>로, 변경 B가 <code>gap</code>으로 보이는지</li>
+<li><code>sent_notifications</code>: 13줄 다 기록되고, 같은 리플레이를 한 번 더 넣어도 늘지 않는지 (<code>message_id</code> 중복 막기)</li>
+<li>화면에서 [확인함] → Kafka → Flink가 <code>acknowledged_at</code> 채우고 닫는지</li>
+<li>MM 채널에 올라온 알림이 다시 정규화로 들어와도 아무것도 안 바뀌는지 (<code>[소통 비서]</code> 접두어)</li>
+</ol>
+<h3 id="공부-순서-추천-이번-범위">공부 순서 추천 (이번 범위)<a class="anchor" href="#공부-순서-추천-이번-범위" aria-label="이 제목의 링크">#</a></h3>
+<ol>
+<li><code>pipeline/<wbr>detector/<wbr>README.md</code> 맨 위 &quot;변경 항목의 상태&quot;: #16을 제일 짧게 설명함</li>
+<li><code>backend/<wbr>tests/<wbr>test_items.py</code>: 버튼을 누가 언제 누를 수 있는지가 테스트로 적혀 있다. 11장 표대로 고치면 여기부터 깨진다</li>
+<li><code>backend/<wbr>tests/<wbr>test_notifier.py</code> → <code>notifier/<wbr>service.py</code> <code>handle()</code>: 메시지 하나가 <code>sent</code>·<code>held</code>·<code>skipped</code>·<code>failed</code> 중 어디로 가는지</li>
+<li><code>pipeline/<wbr>detector/<wbr>store.py</code>의 <code>has_column</code>: &quot;칸이 없으면 건너뛰기&quot;를 어떻게 하는지. 두 사람이 따로 배포해도 안 깨지게 하는 방법</li>
+</ol>
+</section>
+<section><h2 id="13-1214-회의로-바뀐-것-문서-기준-다시-잡기"><span class="num">13<span class="dot">. </span></span><span>12/14 회의로 바뀐 것: 문서 기준 다시 잡기</span><a class="anchor" href="#13-1214-회의로-바뀐-것-문서-기준-다시-잡기" aria-label="이 제목의 링크">#</a></h2>
+<h3 id="하루-동안-일어난-일-순서대로">하루 동안 일어난 일 (순서대로)<a class="anchor" href="#하루-동안-일어난-일-순서대로" aria-label="이 제목의 링크">#</a></h3>
+<div class="table" tabindex="0"><table><thead><tr><th class="nw">시각</th><th class="nw">누가</th><th>무엇</th></tr></thead><tbody><tr><td class="nw">오전</td><td class="nw">성현</td><td>#18: 판정규칙 v2.0, Kafka v1.3, 시나리오 문서 추가. detector를 협업 컨벤션 판정 7종(<code>gap_logic.py</code>)으로 교체. <code>change_logic</code>·<code>review_logic</code> 삭제</td></tr><tr><td class="nw">오전</td><td class="nw">성현</td><td>#19: Vue 나의 현황 화면(mock 데이터), 로그인, 사이드바. 종류 필터 4묶음(<code>frontend/<wbr>src/<wbr>kinds.js</code>)</td></tr><tr><td class="nw">14:55</td><td class="nw">성현</td><td>#20: API v0.2 + 백엔드 코드(종류 7가지, 버튼 [관련 없어요]만, 종류별 대기 시간). 마이그레이션 <code>items/<wbr>0003</code>, <code>members/<wbr>0004</code>, <code>scripts/<wbr>cleanup_v1_items.sql</code></td></tr><tr><td class="nw">오후</td><td class="nw">은아 · 성현</td><td><strong>회의</strong>: 시나리오와 목업이 기준. 성현 코드보다 이 두 문서가 우선</td></tr><tr><td class="nw">저녁</td><td class="nw">은아</td><td>#21 → MR !24 (Draft): 회의 결론으로 문서 전부 다시 맞춤</td></tr></tbody></table></div>
+<h3 id="기준-문서와-판">기준 문서와 판<a class="anchor" href="#기준-문서와-판" aria-label="이 제목의 링크">#</a></h3>
+<p><strong><code>docs/협업_컨벤션_시나리오.md</code> v1.0 + <code>docs/화면목업_v3.html</code>이 기준.</strong> 나머지는 이 둘을 따른다. 다르면 이 둘에 맞춰 고친다.</p>
+<div class="table" tabindex="0"><table><thead><tr><th class="nw">문서</th><th class="nw">판</th><th>한 줄</th></tr></thead><tbody><tr><td class="nw">협업_컨벤션_시나리오</td><td class="nw">v1.0</td><td>시나리오 5개(리뷰·MR 코멘트·머지·이슈·이슈 코멘트), 확장 3개</td></tr><tr><td class="nw">화면목업_v3.html</td><td class="nw">v3</td><td>PDF 대신. 브라우저에서 열면 눌림. <code>화면목업.pdf</code>는 지움</td></tr><tr><td class="nw">판정규칙정리</td><td class="nw">v2.1</td><td>10장 끝에 &quot;코드 반영 할 일&quot; 표</td></tr><tr><td class="nw">Kafka메시지명세서</td><td class="nw">v1.4</td><td><code>item_action</code> 없어짐. push·commit은 MR 메시지 작성용으로 계속 쌓음</td></tr><tr><td class="nw">API명세서</td><td class="nw">v0.3</td><td>4.4 일정, 4.5 MR 메시지 작성(확장), 4.6 상세</td></tr><tr><td class="nw">ERD</td><td class="nw">v0.3</td><td><code>schedules</code>, <code>mr_drafts</code>(확장). 7장 끝 &quot;마이그레이션 할 일&quot;</td></tr><tr><td class="nw">기능정의서</td><td class="nw">VER3</td><td>F-01~F-13, E-01~E-07</td></tr><tr><td class="nw">기획서</td><td class="nw">v0.9</td><td>시연 시나리오 6개</td></tr></tbody></table></div>
+<h3 id="결정된-규칙-한눈에">결정된 규칙 (한눈에)<a class="anchor" href="#결정된-규칙-한눈에" aria-label="이 제목의 링크">#</a></h3>
+<div class="table" tabindex="0"><table><thead><tr><th class="nw">묶음</th><th class="nw">kind</th><th>열림</th><th>받은 것 (차례)</th><th class="nw">보낸 것</th><th>닫힘</th><th class="nw">대기</th></tr></thead><tbody><tr><td class="nw">리뷰</td><td class="nw"><code>review</code></td><td>리뷰어 지정 (Draft여도)</td><td>리뷰어</td><td class="nw">MR 작성자</td><td>그 리뷰어 Approve · 머지 · MR 닫힘</td><td class="nw">24시간</td></tr><tr><td class="nw">코멘트</td><td class="nw"><code>comment</code></td><td>MR에 <code>[필수]</code>·<code>[질문]</code>·<code>[제안]</code></td><td>MR 작성자</td><td class="nw">코멘트 단 사람</td><td><strong>&quot;해결했어요&quot; 답글만</strong> (MR이 머지 없이 닫히면 같이 닫힘)</td><td class="nw">24시간</td></tr><tr><td class="nw">코멘트</td><td class="nw"><code>issue_comment</code> <strong>새로</strong></td><td>이슈에 머리말 코멘트</td><td>작성자 ↔ 담당자 (제3자면 담당자)</td><td class="nw">코멘트 단 사람</td><td><strong>&quot;해결했어요&quot; 답글만</strong></td><td class="nw">24시간</td></tr><tr><td class="nw">머지</td><td class="nw"><code>merge</code></td><td>Ready + Approve</td><td><strong>Approve한 리뷰어</strong></td><td class="nw">MR 작성자</td><td>머지 · MR 닫힘</td><td class="nw">24시간</td></tr><tr><td class="nw">이슈</td><td class="nw"><code>issue</code></td><td>담당자 지정</td><td>담당자</td><td class="nw">이슈 작성자</td><td>이슈 닫힘</td><td class="nw">72시간</td></tr></tbody></table></div>
+<ul>
+<li>확장으로 간 것: <code>mm</code>(MM–GitLab 단절), <code>unassigned</code>(담당자 없음), <code>change</code>(리뷰어 필요). 성현 코드에 있으니 <strong>끄기만</strong> 한다. 규칙 id 1~5 그대로</li>
+<li>없어진 것: [관련 없어요] 버튼과 API, 오탐률, 협업 지표, 날짜별 차트, 역할별 팀 현황, AI 에이전트 Q&amp;A</li>
+<li>항목을 닫는 건 GitLab뿐. <strong>백엔드는 항목을 읽기만 한다.</strong> 백엔드가 쓰는 건 설정·<code>schedules</code>·<code>mr_drafts</code>(확장)</li>
+</ul>
+<h3 id="화면-목업-v3">화면 (목업 v3)<a class="anchor" href="#화면-목업-v3" aria-label="이 제목의 링크">#</a></h3>
+<div class="table" tabindex="0"><table><thead><tr><th class="nw">화면</th><th>내용</th><th>API</th></tr></thead><tbody><tr><td class="nw">나의 현황</td><td>받은 것 / 보낸 것 + 종류 필터 4묶음, &quot;GitLab에서 ○○하러 가기&quot;</td><td><code>GET /<wbr>api/<wbr>me/<wbr>items?group=</code></td></tr><tr><td class="nw">팀 현황</td><td><strong>팀원 이름 필터</strong> + 팀원별 &quot;지금 ○○님 차례인 것&quot;, MVP 진행 막대, 일정 캘린더</td><td><code>GET /<wbr>api/<wbr>team/<wbr>items?member_id=</code>, <code>/<wbr>api/<wbr>progress/<wbr>milestones</code>, <code>/<wbr>api/<wbr>schedules</code></td></tr><tr><td class="nw">항목 상세</td><td>차례, 닫히는 조건(충족 여부), 코멘트 스레드, 이 MR의 코멘트 현황, 이력</td><td><code>GET /<wbr>api/<wbr>items/{id}</code></td></tr><tr><td class="nw">MR 메시지 작성 (확장)</td><td>브랜치 → 쌓인 push 목록 → [MR 메시지 만들기] → AI 초안 + 근거</td><td><code>/<wbr>api/<wbr>mr-writer/...</code></td></tr><tr><td class="nw">설정</td><td>팀원, 대기 시간 4개, 알림 (+ 확장: AI 연결, MR 메시지 설정)</td><td><code>/<wbr>api/<wbr>settings/...</code></td></tr></tbody></table></div>
+<h3 id="mr-메시지-작성은-데이터를-어디서-가져오나-확장">MR 메시지 작성은 데이터를 어디서 가져오나 (확장)<a class="anchor" href="#mr-메시지-작성은-데이터를-어디서-가져오나-확장" aria-label="이 제목의 링크">#</a></h3>
+<p>새 테이블 없이 <code>events</code>에서 모은다. 정규화가 push 하나를 <code>push</code> 1개 + <code>commit</code> N개로 나누고 Flink가 다 쌓아 두기 때문이다.</p>
+<div class="code diagram"><button class="copy" type="button">복사</button><pre tabindex="0"><code>push <i>웹</i><i>훅</i> → <i>정</i><i>규</i><i>화</i>(from_push) → events.collab → Flink → events <i>테</i><i>이</i><i>블</i>
+                                                     │
+   &quot;<i>내</i> <i>브</i><i>랜</i><i>치</i>&quot; = push <i>행</i> <i>중</i> actor = <i>나</i>, branch<i>로</i> <i>묶</i><i>음</i> (develop·main <i>제</i><i>외</i>)
+   &quot;Push 1·2·3&quot; = push <i>행</i> <i>하</i><i>나</i><i>씩</i>, commit_shas<i>로</i> commit <i>행</i> <i>찾</i><i>기</i>
+                                                     ↓
+               [MR <i>메</i><i>시</i><i>지</i> <i>만</i><i>들</i><i>기</i>] → LLM → mr_drafts<i>에</i> <i>저</i><i>장</i> → <i>화</i><i>면</i></code></pre></div>
+</section>
+<section><h2 id="14-이제-할-일-1214-저녁-기준"><span class="num">14<span class="dot">. </span></span><span>이제 할 일 (12/14 저녁 기준)</span><a class="anchor" href="#14-이제-할-일-1214-저녁-기준" aria-label="이 제목의 링크">#</a></h2>
+<blockquote class="note"><p><strong>12/15: 아래 &quot;백엔드 작업 순서&quot; 1~11은 다 끝났다.</strong> 무엇을 어떻게 했는지는 15장</p>
+</blockquote>
+<h3 id="지금-바로-오늘내일-아침">지금 바로 (오늘~내일 아침)<a class="anchor" href="#지금-바로-오늘내일-아침" aria-label="이 제목의 링크">#</a></h3>
+<ol>
+<li><strong>MR !24 마무리</strong>: GitLab에서 리뷰어를 성현으로 지정 → 본문 붙여 넣기(대화에서 받은 것) → MM으로 성현에게 바뀐 것 공유 → 리뷰 받고 Draft 풀고 머지</li>
+<li><strong><code>.env</code>에 <code>MM_INCOMING_WEBHOOK_URL</code> 넣기</strong> (아직 비어 있음. 비면 알림이 전부 <code>failed</code>)</li>
+<li><strong>백엔드 이슈 만들기</strong>: 예) &quot;API v0.3 · 일정 캘린더 · 알림 v1.4 반영&quot; → 브랜치 <code>feature/{번호}-api-v03</code></li>
+</ol>
+<h3 id="백엔드-작업-순서-mvp-1215까지">백엔드 작업 순서 (MVP, 12/15까지)<a class="anchor" href="#백엔드-작업-순서-mvp-1215까지" aria-label="이 제목의 링크">#</a></h3>
+<p>앞 단계가 끝나야 뒤 단계 테스트가 된다. 할 일마다 <code>backend/<wbr>tests</code>부터 고치면 어디가 깨지는지 바로 보인다.</p>
+<div class="table" tabindex="0"><table><thead><tr><th class="nw">순서</th><th>할 일</th><th>파일</th><th>문서</th></tr></thead><tbody><tr><td class="nw">1</td><td><code>Kind</code> choices에 <code>issue_comment</code> 추가 → 마이그레이션 <code>items/<wbr>0004</code></td><td><code>items/<wbr>models.py</code></td><td>ERD 7장 끝</td></tr><tr><td class="nw">2</td><td><strong>버튼 삭제</strong>: <code>ItemActionView</code>·URL·<code>publish.py</code> 사용 제거, <code>available_actions</code>·<code>acknowledged</code> 응답에서 제거</td><td><code>items/<wbr>views.py</code>, <code>config/<wbr>urls.py</code></td><td>API 3장 &quot;없앤 것&quot;</td></tr><tr><td class="nw">3</td><td>응답에 <code>group</code>·<code>go_text</code>·<code>todo_text</code> 추가, 확장 kind(<code>mm</code>·<code>unassigned</code>·<code>change</code>)는 안 내려주기</td><td><code>items/<wbr>presenters.py</code>, <code>serializers.py</code></td><td>API 2장</td></tr><tr><td class="nw">4</td><td>나의 현황: 받은 것/보낸 것 = 받는 사람 / <code>actor</code> (머지는 리뷰어가 받은 것), <code>?group=</code>, <code>counts.received</code>·<code>counts.sent</code>, <code>closed_text</code>에 <code>mr_closed</code></td><td><code>items/<wbr>views.py</code> <code>MeItemsView</code></td><td>API 4.1</td></tr><tr><td class="nw">5</td><td>상세: <code>turn</code>, <code>close_conditions</code>, <code>close_note</code>, <code>thread</code>(events의 <code>note_created</code>를 <code>discussion_id</code>로), <code>mr_comments</code></td><td><code>ItemDetailView</code></td><td>API 4.6</td></tr><tr><td class="nw">6</td><td>팀 현황 <code>GET /<wbr>api/<wbr>team/<wbr>items?member_id=</code> (새로)</td><td><code>items/<wbr>views.py</code></td><td>API 4.2</td></tr><tr><td class="nw">7</td><td>일정 <code>schedules</code> 모델·마이그레이션 + CRUD 4개 (새 앱)</td><td>새 앱</td><td>API 4.4, ERD schedules</td></tr><tr><td class="nw">8</td><td><code>GET /<wbr>api/<wbr>progress/<wbr>milestones</code> (GitLab 마일스톤 API + 5분 캐시, <code>primary_milestone_id</code>)</td><td>새 뷰</td><td>API 4.3</td></tr><tr><td class="nw">9</td><td>설정: thresholds는 4칸만, <code>/<wbr>api/<wbr>settings/<wbr>rules</code> 라우트 빼기</td><td><code>members/<wbr>views.py</code></td><td>API 4.7</td></tr><tr><td class="nw">10</td><td>알림: <code>issue_comment</code> 문구, 코멘트 본문 인용 + 닫는 방법, 아침 요약 <code>[소통 비서]</code>, 닫힘 문구 <code>mr_closed</code></td><td><code>notifier/</code></td><td>판정규칙 6장</td></tr><tr><td class="nw">11</td><td><code>python manage.py spectacular</code>로 <code>docs/<wbr>openapi.json</code> 다시 생성 (손으로 고치지 않기)</td><td></td><td></td></tr></tbody></table></div>
+<h3 id="성현이-할-일-알려준-것-판정규칙-10장-표">성현이 할 일 (알려준 것, 판정규칙 10장 표)<a class="anchor" href="#성현이-할-일-알려준-것-판정규칙-10장-표" aria-label="이 제목의 링크">#</a></h3>
+<ul>
+<li>Flink <code>gap_logic.py</code>: <code>issue_comment</code>, 머지 받는 사람에서 작성자 빼기, 코멘트는 답글로만 닫힘, <code>mr_closed</code>면 그 MR 항목 전부 <code>dismissed</code>, 확장 kind 끄기</li>
+<li>정규화: 이슈 코멘트에 <code>issue_author_member_id</code>·<code>issue_assignees[]</code></li>
+<li><code>store.py</code>: <code>issue_comment</code> 저장·복구</li>
+<li>프론트: 버튼 삭제, <code>kinds.js</code>에 <code>issue_comment</code>, 팀 현황 팀원 필터·캘린더, 상세</li>
+<li>리플레이 샘플(<code>samples/</code>)을 새 규칙으로 다시 만들기 → 12/15 확인에 필요</li>
+</ul>
+<h3 id="같이-정할-것">같이 정할 것<a class="anchor" href="#같이-정할-것" aria-label="이 제목의 링크">#</a></h3>
+<ul>
+<li>ERD 확인 필요 8: 코멘트 스레드 본문 전체가 필요하면 정규화가 <code>body</code> 전체를 싣기</li>
+<li>API 확인 필요 3·4: 일정 권한, <code>go_text</code>·<code>todo_text</code>를 서버가 줄지</li>
+</ul>
+<h3 id="일정">일정<a class="anchor" href="#일정" aria-label="이 제목의 링크">#</a></h3>
+<div class="table" tabindex="0"><table><thead><tr><th>날짜</th><th>은아</th><th>성현</th></tr></thead><tbody><tr><td>12/14 밤 ~ 12/15 오전</td><td>MR !24 머지, 백엔드 1~6</td><td>Flink·정규화 v2.1, 새 리플레이 샘플</td></tr><tr><td>12/15 오후</td><td>백엔드 7~11, <code>.env</code> 웹훅, <strong>끝에서 끝까지 확인</strong></td><td>화면을 실제 API에 연결</td></tr><tr><td>12/16</td><td><strong>MVP 마감</strong>: 시연 시나리오(기획서 4장) 1~5 리허설</td><td></td></tr><tr><td>12/17~12/21</td><td><strong>MR 메시지 작성(AI) = 은아 담당</strong>. 아래 &quot;확장 일정&quot; 표</td><td>MR 메시지 작성 화면 연결, 확장 kind 켜기 검토</td></tr></tbody></table></div>
+<h3 id="확장-일정-mr-메시지-작성-ai--은아-1217--1221">확장 일정: MR 메시지 작성 (AI) — 은아 (12/17 ~ 12/21)<a class="anchor" href="#확장-일정-mr-메시지-작성-ai--은아-1217--1221" aria-label="이 제목의 링크">#</a></h3>
+<blockquote class="note"><p><strong>12/15 밤: 이 표는 16장으로 바뀌었다.</strong> 만드는 날을 12/18로 맞추고, 설정 API는 나중으로 미뤘다.</p>
+</blockquote>
+<p>에이전트(Q&amp;A)를 없애고 바꾼 기능이라 AI 쪽은 전부 은아 몫이다(기능정의서 E-01). 화면만 성현. 기획서 일정상 12/21부터 발표 준비라 <strong>12/20까지 끝내고 12/21은 버그·리허설용</strong>으로 비워 둔다.</p>
+<div class="table" tabindex="0"><table><thead><tr><th class="nw">날짜</th><th>할 일</th><th>끝나면 되는 것</th></tr></thead><tbody><tr><td class="nw">12/17</td><td>새 앱 <code>mrwriter</code>, <code>mr_drafts</code> 마이그레이션, <code>events (project_id, branch, occurred_at)</code> 인덱스, <code>GET /<wbr>api/<wbr>mr-writer/<wbr>branches</code>, <code>GET …/<wbr>branches/{branch}/<wbr>pushes</code> (AI 없이 events만)</td><td>성현이 1단계 화면(브랜치 → push 목록)을 실제 API로 붙일 수 있다</td></tr><tr><td class="nw">12/18</td><td>LLM 연결: 템플릿 파일 읽기(GitLab API) + 커밋 메시지·파일 이름·이슈로 프롬프트 → <code>POST /<wbr>api/<wbr>mr-writer/<wbr>drafts</code>, <code>sources</code> 근거 붙이기, 30초 넘으면 504</td><td>[MR 메시지 만들기]가 진짜 초안을 준다</td></tr><tr><td class="nw">12/19</td><td><code>stale</code>(push가 더 쌓였는지), 설정 <code>GET·PUT /<wbr>api/<wbr>settings/<wbr>mr-writer</code>, connections의 <code>ai</code>, 나의 현황 배너용 데이터, 테스트(LLM은 가짜로 바꿔서)</td><td>설정 화면·배너까지 연결</td></tr><tr><td class="nw">12/20</td><td>우리 레포 실제 브랜치로 초안 뽑아 보고 프롬프트 다듬기, <code>openapi.json</code> 재생성, 성현 화면과 끝에서 끝까지</td><td>시연 시나리오 6번이 돈다</td></tr><tr><td class="nw">12/21</td><td>버퍼: 버그 수정, 확장 마일스톤 마감 → 발표 준비로</td><td></td></tr></tbody></table></div>
+<ul>
+<li>API 키는 <code>.env</code>에만 둔다. 코드 diff는 기본으로 안 보낸다(설정 <code>send_code_diff = false</code>)</li>
+<li>MVP(12/16)가 밀리면 확장 일정이 그대로 밀린다. 그때는 기획서 스코프 컷 1번(근거 표시 없이 초안만)부터 덜어낸다</li>
+</ul>
+<h3 id="끝에서-끝까지-확인-1215-새-규칙-기준">끝에서 끝까지 확인 (12/15, 새 규칙 기준)<a class="anchor" href="#끝에서-끝까지-확인-1215-새-규칙-기준" aria-label="이 제목의 링크">#</a></h3>
+<ol>
+<li>리플레이 → <code>gaps.events</code>에 <code>gap_opened</code>·<code>gap_closed</code>만 나오는지 (<code>confirm_requested</code> 없음)</li>
+<li><code>/<wbr>api/<wbr>me/<wbr>items</code>: 머지 대기가 리뷰어의 받은 것, 작성자의 보낸 것에 있는지 / 확장 kind가 안 나오는지</li>
+<li>코멘트 항목이 Approve·머지로 안 닫히고 &quot;해결했어요&quot; 답글로만 닫히는지</li>
+<li>MR을 머지 없이 닫으면 그 MR 항목이 다 <code>dismissed</code>인지</li>
+<li><code>sent_notifications</code>: 같은 리플레이를 두 번 넣어도 안 늘어나는지, MM에 올라간 <code>[소통 비서]</code> 글이 다시 항목을 안 만드는지</li>
+</ol>
+</section>
+<section><h2 id="15-1215-23-백엔드를-v03에-맞춘-것"><span class="num">15<span class="dot">. </span></span><span>12/15: #23 백엔드를 v0.3에 맞춘 것</span><a class="anchor" href="#15-1215-23-백엔드를-v03에-맞춘-것" aria-label="이 제목의 링크">#</a></h2>
+<blockquote class="note"><p>이슈 #23 &quot;재구성 문서 기반 백엔드 수정&quot;, 브랜치 <code>feature/<wbr>23-backend-v03</code>. 14장 &quot;백엔드 작업 순서&quot; 1~11을 다 했고, 성현의 detector v2.1·정규화까지 합쳐서 이어서 돌려 봤다. 테스트 백엔드 110개 · 정규화 25개 · detector 49개 통과.</p>
+</blockquote>
+<h3 id="커밋-순서">커밋 순서<a class="anchor" href="#커밋-순서" aria-label="이 제목의 링크">#</a></h3>
+<div class="table" tabindex="0"><table><thead><tr><th>커밋</th><th>한 일</th></tr></thead><tbody><tr><td><code>c8db7ef</code></td><td>(#21에서 옮김) ERD 다이어그램 mr_drafts 관계. MR !24를 닫아서 이 브랜치로 가져옴</td></tr><tr><td><code>d0e5bdc</code></td><td><strong>본체</strong>: <code>issue_comment</code>, 버튼 API 삭제, 나의 현황 받은/보낸 것, 팀 현황, 상세, 설정, 알림 문구</td></tr><tr><td><code>ba9046d</code></td><td><code>openapi.json</code> 다시 생성</td></tr><tr><td><code>bfb9895</code> · <code>4e3d9ff</code></td><td>문서: &quot;코멘트 단 사람&quot;, 닫힘 알림 <code>[소통 비서] 해결:</code>, &quot;리뷰어에서/담당자에서 빠졌어요&quot; 나눔</td></tr><tr><td><code>528f6bb</code></td><td>일정 캘린더 API (수정·삭제는 등록한 사람만)</td></tr><tr><td><code>82196a1</code> · <code>c97a60c</code></td><td>팀 진행 막대 API (GitLab 마일스톤), <code>.env.example</code></td></tr><tr><td><code>911bb4e</code></td><td>develop 합침 (성현 detector v2.1 · 정규화). API명세서 &quot;확인 필요&quot; 충돌 한 곳 풂</td></tr><tr><td><code>b84e4ca</code></td><td>정규화 v1.4(<code>body</code>·<code>position</code>)에 맞춤, 코멘트 알림이 그 코멘트로 가게</td></tr></tbody></table></div>
+<h3 id="폴더별로-보기">폴더별로 보기<a class="anchor" href="#폴더별로-보기" aria-label="이 제목의 링크">#</a></h3>
+<div class="code diagram"><button class="copy" type="button">복사</button><pre tabindex="0"><code>backend/
+ ├─ items/
+ │   ├─ models.py        Kind<i>에</i> issue_comment, GROUP(<i>화</i><i>면</i> 4<i>묶</i><i>음</i>), MVP_KINDS
+ │   ├─ migrations/0004  choices<i>만</i> <i>바</i><i>뀜</i> (<i>컬</i><i>럼</i> <i>그</i><i>대</i><i>로</i>)
+ │   ├─ views.py         <i>나</i><i>의</i> <i>현</i><i>황</i> · <i>팀</i> <i>현</i><i>황</i>(<i>새</i><i>로</i>) · <i>상</i><i>세</i>. <i>버</i><i>튼</i> View <i>삭</i><i>제</i>
+ │   ├─ presenters.py    &quot;<i>화</i><i>면</i><i>용</i> <i>계</i><i>산</i>&quot; <i>모</i><i>음</i>: go_text, <i>차</i><i>례</i>(turn), <i>닫</i><i>히</i><i>는</i> <i>조</i><i>건</i>, <i>닫</i><i>힘</i> <i>문</i><i>구</i>, <i>머</i><i>리</i><i>말</i> <i>떼</i><i>기</i>
+ │   ├─ threads.py       (<i>새</i><i>로</i>) <i>코</i><i>멘</i><i>트</i> <i>스</i><i>레</i><i>드</i><i>를</i> events <i>테</i><i>이</i><i>블</i><i>에</i><i>서</i> <i>찾</i><i>기</i>
+ │   └─ publish.py       <i>삭</i><i>제</i> (<i>버</i><i>튼</i> → Kafka <i>발</i><i>행</i><i>이</i> <i>없</i><i>어</i><i>짐</i>)
+ ├─ schedules/           (<i>새</i> <i>앱</i>) <i>일</i><i>정</i> <i>캘</i><i>린</i><i>더</i>
+ ├─ progress/            (<i>새</i> <i>앱</i>) GitLab <i>마</i><i>일</i><i>스</i><i>톤</i> → MVP <i>진</i><i>행</i> <i>막</i><i>대</i> (<i>테</i><i>이</i><i>블</i> <i>없</i><i>음</i>)
+ ├─ notifier/
+ │   ├─ messages.py      <i>모</i><i>든</i> <i>봇</i> <i>글</i> [<i>소</i><i>통</i> <i>비</i><i>서</i>]<i>로</i> <i>시</i><i>작</i>, <i>코</i><i>멘</i><i>트</i> <i>인</i><i>용</i>, <i>하</i><i>루</i><i>째</i>·<i>사</i><i>흘</i><i>째</i>, #note_ <i>링</i><i>크</i>
+ │   └─ mm.py            (<i>새</i><i>로</i>) MM <i>웹</i><i>훅</i> <i>보</i><i>내</i><i>기</i>. items/publish.py<i>에</i><i>서</i> <i>옮</i><i>겨</i> <i>옴</i>
+ └─ config/              403 <i>코</i><i>드</i><i>를</i> forbidden <i>하</i><i>나</i><i>로</i>, settings<i>에</i> GITLAB_API_TOKEN</code></pre></div>
+<h3 id="이번에-새로-쓴-drfdjango-기능">이번에 새로 쓴 DRF·Django 기능<a class="anchor" href="#이번에-새로-쓴-drfdjango-기능" aria-label="이 제목의 링크">#</a></h3>
+<div class="table" tabindex="0"><table><thead><tr><th>기능</th><th>하는 일</th><th>우리 코드</th></tr></thead><tbody><tr><td><strong>SerializerMethodField</strong> + <code>context</code></td><td>로그인한 사람마다 다른 값</td><td><code>go_text</code>·<code>todo_text</code>(받는 사람만), 일정 <code>can_edit</code>(등록한 사람만). 뷰가 <code>context={&quot;viewer&quot;: me}</code>를 넘긴다</td></tr><tr><td><strong>Prefetch</strong></td><td>목록 + 받는 사람·역할을 쿼리 몇 번에 다 가져오기 (N+1 방지)</td><td><code>items/<wbr>views.py</code> <code>item_qs()</code></td></tr><tr><td><strong>JSONField 조회</strong></td><td>JSON 칸 안의 값으로 찾기</td><td><code>Event.objects.filter(data__discussion_id=...)</code> (<code>threads.py</code>)</td></tr><tr><td><strong>ApiError 하위 클래스</strong></td><td>명세 에러 코드 그대로 던지기</td><td><code>Forbidden(&quot;본인이 올린 일정만 고칠 수 있어요.&quot;)</code> → 403 <code>forbidden</code></td></tr><tr><td><strong>cache</strong></td><td>5분 동안 GitLab에 다시 안 묻기</td><td><code>progress/<wbr>views.py</code> <code>cache.get/<wbr>set</code></td></tr><tr><td><strong><code>pytest.mark.urls</code></strong></td><td>테스트에서만 라우트 켜기</td><td>규칙 API는 꺼 뒀지만 테스트는 <code>tests/<wbr>urls_with_rules.py</code>로 계속 돈다</td></tr><tr><td><strong><code>mock.patch</code></strong></td><td>바깥(GitLab·MM) 대신 가짜</td><td><code>test_progress.py</code>(GitLab), <code>test_notifier.py</code>(MM)</td></tr></tbody></table></div>
+<h3 id="요청-하나-따라가기-코멘트-항목-상세">요청 하나 따라가기: 코멘트 항목 상세<a class="anchor" href="#요청-하나-따라가기-코멘트-항목-상세" aria-label="이 제목의 링크">#</a></h3>
+<p>성현이 MR !9에 단 은아의 <code>[필수]</code> 코멘트 카드를 누르면:</p>
+<div class="code diagram"><button class="copy" type="button">복사</button><pre tabindex="0"><code>GET /api/items/181
+ │
+ ├─ item_qs().filter(kind__in=MVP_KINDS)   <i>확</i><i>장</i> kind<i>면</i> <i>여</i><i>기</i><i>서</i> 404
+ ├─ threads.notes_for([item])              events<i>에</i><i>서</i> note_created <i>중</i> discussion_id<i>가</i> <i>같</i><i>은</i> <i>것</i> (<i>시</i><i>간</i><i>순</i>)
+ │     └─ item_key = comment:{project}:{mr}:{discussion_id} ← <i>여</i><i>기</i><i>서</i> discussion_id<i>를</i> <i>꺼</i><i>낸</i><i>다</i>
+ ├─ threads.mr_comments(item)              <i>같</i><i>은</i> MR<i>의</i> <i>다</i><i>른</i> <i>코</i><i>멘</i><i>트</i> <i>항</i><i>목</i><i>들</i>
+ └─ ItemDetailSerializer(context=...)
+       ├─ summary        <i>머</i><i>리</i><i>말</i> <i>뗀</i> <i>본</i><i>문</i> (presenters.summary)
+       ├─ target.url     .../merge_requests/9#note_5521 (<i>스</i><i>레</i><i>드</i> <i>첫</i> <i>코</i><i>멘</i><i>트</i> id)
+       ├─ go_text        <i>성</i><i>현</i><i>이</i> <i>받</i><i>는</i> <i>사</i><i>람</i><i>이</i><i>라</i> &quot;<i>답</i><i>하</i><i>러</i> <i>가</i><i>기</i>&quot;
+       └─ detail
+            ├─ turn              <i>지</i><i>금</i>: <i>성</i><i>현</i>(MR <i>작</i><i>성</i><i>자</i>) / <i>기</i><i>다</i><i>림</i>: <i>은</i><i>아</i>(<i>코</i><i>멘</i><i>트</i> <i>단</i> <i>사</i><i>람</i>)
+            ├─ close_conditions  &quot;<i>해</i><i>결</i><i>했</i><i>어</i><i>요</i>&quot; <i>답</i><i>글</i> · MR<i>이</i> <i>머</i><i>지</i> <i>없</i><i>이</i> <i>닫</i><i>힘</i> (met: <i>충</i><i>족</i> <i>여</i><i>부</i>)
+            ├─ close_note        &quot;<i>승</i><i>인</i><i>하</i><i>거</i><i>나</i> <i>머</i><i>지</i><i>돼</i><i>도</i> <i>이</i> <i>코</i><i>멘</i><i>트</i><i>는</i> <i>안</i> <i>닫</i><i>혀</i><i>요</i>&quot;
+            ├─ thread            <i>본</i><i>문</i>(2000<i>자</i>) + <i>답</i><i>글</i>, position {file, line}
+            └─ history           <i>감</i><i>지</i> → <i>공</i><i>백</i> → <i>알</i><i>림</i> → <i>닫</i><i>힘</i></code></pre></div>
+<p><strong>핵심</strong>: 코멘트 본문은 <code>items</code>에 칸이 없다. Flink가 쌓아 둔 <code>events</code>(정규화가 만든 원본 이벤트)에서 찾아 온다. 그래서 정규화가 <code>body</code>·<code>position</code>을 실어 줘야 상세 화면이 채워진다 (성현 #23).</p>
+<h3 id="정한-것-1214-밤--1215">정한 것 (12/14 밤 ~ 12/15)<a class="anchor" href="#정한-것-1214-밤--1215" aria-label="이 제목의 링크">#</a></h3>
+<div class="table" tabindex="0"><table><thead><tr><th>무엇</th><th>결정</th><th>왜</th></tr></thead><tbody><tr><td>일정 권한</td><td>보기·추가는 누구나, <strong>수정·삭제는 등록한 사람만</strong> (403 <code>forbidden</code>), 응답에 <code>can_edit</code></td><td>팀이 20명이 되면 남의 일정을 실수로 지울 수 있다</td></tr><tr><td><code>go_text</code>·<code>todo_text</code></td><td>서버가 계속 준다. 화면이 <code>kind</code>로 만들어도 됨</td><td>이미 만들어 둠. 성현은 화면에서 만들기로 함</td></tr><tr><td>코멘트 &quot;기다리는 사람&quot; 역할</td><td>&quot;리뷰어&quot; → <strong>&quot;코멘트 단 사람&quot;</strong></td><td>코멘트는 리뷰어가 아니어도 단다</td></tr><tr><td>빠짐 닫힘 문구</td><td>&quot;리뷰어에서 빠졌어요&quot; / &quot;담당자에서 빠졌어요&quot; 나눔</td><td>이슈 항목에 &quot;리뷰어&quot;가 나오면 이상하다</td></tr><tr><td>닫힘 알림 형식</td><td><code>[소통 비서] 해결: …</code></td><td>봇 글이 <code>[소통 비서]</code>로 <strong>시작</strong>해야 정규화가 다시 안 읽는다</td></tr><tr><td><code>thread.position</code></td><td>성현이 정규화에 <code>{file, line}</code> 추가</td><td>코드 줄 코멘트면 &quot;GapList.vue 42번째 줄&quot;을 보여 주려고</td></tr></tbody></table></div>
+<h3 id="하다가-찾은-것">하다가 찾은 것<a class="anchor" href="#하다가-찾은-것" aria-label="이 제목의 링크">#</a></h3>
+<ul>
+<li><strong>공백 알림이 <code>[소통 비서]</code>로 시작하지 않았다.</strong> 정규화는 이 접두어로 시작하는 MM 글만 버린다(<code>BOT_PREFIX</code>). 그대로였으면 우리 알림이 MM 메시지로 다시 들어와 항목에 영향을 줄 수 있었다 → 모든 봇 글 앞에 붙임</li>
+<li><strong>Flink는 코멘트 <code>summary[0]</code>에 머리말까지 넣는다</strong> (<code>[필수] 빈 화면…</code>). 알림이 <code>[필수] 코멘트가… &quot;[필수] 빈 화면…&quot;</code>으로 두 번 보였다 → 화면·알림에서 뗌 (스레드 원문은 그대로)</li>
+<li><strong>알림 [코멘트로 가기]가 MR 첫 화면으로 갔다.</strong> Flink가 주는 <code>target.url</code>이 MR 주소라서 → 알림 서비스가 <code>events</code>에서 첫 코멘트 id를 찾아 <code>#note_…</code>를 붙임</li>
+<li><strong>CSRF 실패 에러 코드가 <code>action_not_allowed</code></strong>(없어진 버튼 API 코드)였다 → <code>forbidden</code>으로. 성현 화면이 이 코드를 보고 있으면 바꿔야 함</li>
+</ul>
+<h3 id="성현-코드와-이어서-확인한-방법">성현 코드와 이어서 확인한 방법<a class="anchor" href="#성현-코드와-이어서-확인한-방법" aria-label="이 제목의 링크">#</a></h3>
+<p>DB를 사이에 두고 두 단계로 돌렸다 (실제 시스템도 DB에서 나뉜다).</p>
+<div class="code diagram"><button class="copy" type="button">복사</button><pre tabindex="0"><code>① GitLab <i>코</i><i>멘</i><i>트</i> <i>웹</i><i>훅</i> 4<i>개</i> (<i>코</i><i>드</i> <i>줄</i> [<i>필</i><i>수</i>] 405<i>자</i>, <i>답</i><i>글</i>, <i>파</i><i>일</i> <i>전</i><i>체</i> [<i>질</i><i>문</i>], <i>이</i><i>슈</i> [<i>질</i><i>문</i>])
+   → normalize.from_note  → gap_logic(on_mr_note·on_issue_note, <i>하</i><i>루</i> <i>뒤</i> on_timer)
+   → store.item_row · event_row  (Flink<i>가</i> DB<i>에</i> <i>쓰</i><i>는</i> <i>행</i> <i>그</i><i>대</i><i>로</i>)
+② <i>그</i> <i>행</i><i>을</i> <i>백</i><i>엔</i><i>드</i> DB<i>에</i> <i>넣</i><i>고</i> → /api/me/items, /api/items/{id}, <i>공</i><i>백</i> <i>알</i><i>림</i> <i>문</i><i>구</i> <i>확</i><i>인</i></code></pre></div>
+<p>결과: 본문 405자 그대로, position <code>{GapList.vue, 42}</code> · 파일 전체는 <code>line: null</code>, <code>issue_comment</code>는 담당자 차례 + <code>#note_6001</code> 링크.</p>
+<h3 id="성현에게-알려야-할-것-화면">성현에게 알려야 할 것 (화면)<a class="anchor" href="#성현에게-알려야-할-것-화면" aria-label="이 제목의 링크">#</a></h3>
+<ul>
+<li><code>Item</code>에서 <code>gitlab_url</code>·<code>target.files</code>·<code>available_actions</code>가 없어짐 → 링크는 <code>target.url</code></li>
+<li>나의 현황 <code>?kind=</code> → <code>?group=</code>, <code>counts</code>가 <code>{received: {...}, sent: {...}}</code></li>
+<li>팀 현황 <code>GET /<wbr>api/<wbr>team/<wbr>items?member_id=</code>, 일정 <code>/<wbr>api/<wbr>schedules</code>(+ <code>can_edit</code>), 진행 막대 <code>/<wbr>api/<wbr>progress/<wbr>milestones</code></li>
+<li>403 에러 코드는 전부 <code>forbidden</code></li>
+</ul>
+<h3 id="남은-일">남은 일<a class="anchor" href="#남은-일" aria-label="이 제목의 링크">#</a></h3>
+<ol>
+<li><strong>MR 열기</strong>: <code>feature/<wbr>23-backend-v03</code> → develop, 리뷰어 성현</li>
+<li><strong><code>.env</code></strong>: <code>MM_INCOMING_WEBHOOK_URL</code> 넣기(끝에서 끝까지 확인·시연에 필요. 비어 있으면 알림이 <code>failed</code>로 남고 나중에 <code>retry_notifications</code>로 다시 보냄), <code>GITLAB_API_TOKEN =</code>의 <code>=</code> 앞 공백 지우기</li>
+<li><strong>끝에서 끝까지 확인</strong> (14장 끝 목록): 성현 새 리플레이 샘플(<code>samples/<wbr>detector_events.jsonl</code>)로</li>
+<li><strong>12/16 MVP 마감</strong>, 12/17부터 MR 메시지 작성(확장, 14장 &quot;확장 일정&quot;)</li>
+</ol>
+<h3 id="공부-순서-추천-이번-범위-1">공부 순서 추천 (이번 범위)<a class="anchor" href="#공부-순서-추천-이번-범위-1" aria-label="이 제목의 링크">#</a></h3>
+<ol>
+<li><code>backend/<wbr>items/<wbr>presenters.py</code>: 화면에 나가는 문장·판단이 전부 여기 있다. kind별 표(<code>_GO_TODO</code>, <code>_CLOSE_CONDITIONS</code>)부터</li>
+<li><code>backend/<wbr>items/<wbr>threads.py</code>: <code>events</code> 테이블에서 스레드를 모으는 법 (JSONField 조회)</li>
+<li><code>backend/<wbr>schedules/<wbr>views.py</code>: 가장 짧은 CRUD 예제. &quot;등록한 사람만&quot;을 <code>_own()</code> 하나로 막는 법</li>
+<li><code>backend/<wbr>tests/<wbr>test_items.py</code>의 <code>test_detail_of_mr_comment</code>: 상세 응답 전체 모양이 테스트 하나에 다 있다</li>
+</ol>
+</section>
+<section><h2 id="16-1215-저녁-실데이터-수정과-29-mr-메시지-작성ai-계획"><span class="num">16<span class="dot">. </span></span><span>12/15 저녁: 실데이터 수정과 #29 MR 메시지 작성(AI) 계획</span><a class="anchor" href="#16-1215-저녁-실데이터-수정과-29-mr-메시지-작성ai-계획" aria-label="이 제목의 링크">#</a></h2>
+<blockquote class="note"><p>이슈 <strong>#29 &quot;AI Agent 개발 : MR 메시지 생성하기&quot;</strong>, 브랜치 <code>feature/<wbr>29-mr-writer</code>(예정). 기능정의서 E-01. 화면은 성현, API·AI는 전부 은아.</p>
+</blockquote>
+<h3 id="1215-오후저녁에-백엔드에-생긴-것">12/15 오후~저녁에 백엔드에 생긴 것<a class="anchor" href="#1215-오후저녁에-백엔드에-생긴-것" aria-label="이 제목의 링크">#</a></h3>
+<p>#23이 머지된 뒤, 실제 GitLab 데이터로 돌려 보면서 고친 것들이다.</p>
+<div class="table" tabindex="0"><table><thead><tr><th class="nw">이슈</th><th class="nw">누가</th><th>한 일</th></tr></thead><tbody><tr><td class="nw">#24</td><td class="nw">성현</td><td>화면 v0.3: 팀 현황·일정 캘린더·설정·상세, [관련 없어요] 삭제</td></tr><tr><td class="nw">#26</td><td class="nw">성현</td><td><strong>실데이터 버그 수정</strong>: ① 승인 이벤트 시각을 받은 시각으로(승인은 MR <code>updated_at</code>을 안 바꿔서 머지 대기가 열리자마자 공백이 됐다) ② 새 편집기가 이스케이프한 <code>\[질문\]</code>도 머리말로 인식 ③ 코멘트 제목에서 머리말 중복 제거 ④ 연결 상태를 <code>events</code>에서 읽기</td></tr><tr><td class="nw">#27</td><td class="nw">성현</td><td>화면을 compose에 추가 (<code>localhost:3000</code>, 빌드 + nginx)</td></tr><tr><td class="nw">#28</td><td class="nw">은아</td><td>#26 뒷정리: 연결 상태 테스트를 <code>events</code> 기준으로, raw SQL → ORM(<code>aggregate(Max)</code>), 머리말 떼기를 정규화와 <strong>같은 규칙</strong>(<code>**[질문]**</code>·<code>&gt; [필수]</code>)으로 백엔드·detector 둘 다, arm64(Apple Silicon)에서 Flink 이미지 빌드, 문서 반영</td></tr></tbody></table></div>
+<p><strong>배운 것</strong>: <code>projects.last_*_event_at</code>처럼 &quot;칸은 있는데 채우는 곳이 없는&quot; 데이터가 있었다. 칸을 만들면 <strong>누가 언제 채우는지</strong>를 같이 적어 두어야 한다. 같은 규칙(머리말 정규식)을 두 군데(백엔드 <code>presenters.py</code>, detector <code>gap_logic.py</code>)에 두면 꼭 서로를 가리키는 주석을 남긴다.</p>
+<h3 id="mr-메시지-작성-이번에-정한-것-1215-밤">MR 메시지 작성: 이번에 정한 것 (12/15 밤)<a class="anchor" href="#mr-메시지-작성-이번에-정한-것-1215-밤" aria-label="이 제목의 링크">#</a></h3>
+<div class="table" tabindex="0"><table><thead><tr><th>무엇</th><th>결정</th><th>고친 문서</th></tr></thead><tbody><tr><td>근거 형식</td><td><code>sources[].refs</code> <strong>배열</strong> (문장 하나가 커밋 여러 개에서 나올 수 있음). ERD에 맞춤</td><td>API 4.5</td></tr><tr><td>MR 템플릿</td><td>목업·시나리오 3-1 형식(관련 이슈 · 작업 내용 · 리뷰 포인트 · 체크리스트). 파일은 <strong><code>.gitlab/<wbr>merge_request_templates/<wbr>MR.md</code></strong> (GitLab 기본 이름 <code>Default.md</code>와 안 겹치게). 레포에 파일 추가함</td><td>개발컨벤션 4장, 시나리오 3-1, API, 목업</td></tr><tr><td>마지막 초안 다시 보기</td><td><strong><code>GET /<wbr>api/<wbr>mr-writer/<wbr>drafts?branch=</code></strong> 새로. POST 응답과 같은 모양 + <code>stale</code>. 없으면 404</td><td>API 4.5</td></tr><tr><td>설정 (<code>/<wbr>api/<wbr>settings/<wbr>mr-writer</code>)</td><td><strong>나중</strong>. 12/18엔 고정값(템플릿 <code>MR.md</code>, 커밋 메시지·파일 이름·이슈 보냄, 코드 diff 안 보냄)</td><td>API, ERD, 기능정의서</td></tr><tr><td>&quot;AI 본문 사용함&quot;</td><td>브랜치 목록에 <strong>안 보여 줌</strong>. 대신 초안 본문 맨 아래에 서버가 <code>🤖 소통 비서 AI로 생성됨</code> 한 줄을 붙임</td><td>ERD, API, 목업</td></tr><tr><td>만드는 날</td><td><strong>12/18</strong> (API·ERD 둘 다)</td><td>API, ERD</td></tr></tbody></table></div>
+<h3 id="전체-흐름">전체 흐름<a class="anchor" href="#전체-흐름" aria-label="이 제목의 링크">#</a></h3>
+<div class="code diagram"><button class="copy" type="button">복사</button><pre tabindex="0"><code>[<i>화</i><i>면</i>] <i>나</i><i>의</i> <i>현</i><i>황</i> <i>배</i><i>너</i> &quot;push<i>가</i> <i>쌓</i><i>인</i> <i>내</i> <i>브</i><i>랜</i><i>치</i> 2<i>개</i>&quot;
+   │
+   ├─ GET /api/mr-writer/branches ─────────────┐
+   ├─ GET /api/mr-writer/branches/{b}/pushes ──┤  events <i>테</i><i>이</i><i>블</i> (Flink<i>가</i> <i>쌓</i><i>은</i> push·commit·mr_*·issue_changed)
+   │                                           │
+   │  [MR <i>메</i><i>시</i><i>지</i> <i>만</i><i>들</i><i>기</i>]                         │
+   ├─ GET  /api/mr-writer/drafts?branch=b ─────┤  mr_drafts (<i>마</i><i>지</i><i>막</i> <i>초</i><i>안</i> + stale)
+   │     └ 404<i>면</i> ↓                              │
+   └─ POST /api/mr-writer/drafts ──────────────┘
+          ├ ① events<i>에</i><i>서</i> <i>커</i><i>밋</i> <i>메</i><i>시</i><i>지</i>·<i>파</i><i>일</i>·<i>이</i><i>슈</i> <i>모</i><i>으</i><i>기</i>
+          ├ ② GitLab API<i>로</i> <i>템</i><i>플</i><i>릿</i> MR.md <i>읽</i><i>기</i> (<i>실</i><i>패</i><i>하</i><i>면</i> <i>코</i><i>드</i><i>에</i> <i>넣</i><i>어</i> <i>둔</i> <i>같</i><i>은</i> <i>템</i><i>플</i><i>릿</i>)
+          ├ ③ LLM <i>호</i><i>출</i> (30<i>초</i> <i>넘</i><i>으</i><i>면</i> 504 ai_timeout)
+          ├ ④ <i>근</i><i>거</i> <i>검</i><i>사</i>: refs<i>가</i> ①<i>에</i> <i>없</i><i>는</i> <i>문</i><i>장</i><i>은</i> <i>버</i><i>림</i>
+          ├ ⑤ <i>맨</i> <i>아</i><i>래</i> &quot;<i>🤖</i> <i>소</i><i>통</i> <i>비</i><i>서</i> AI<i>로</i> <i>생</i><i>성</i><i>됨</i>&quot; <i>붙</i><i>이</i><i>기</i>
+          └ ⑥ mr_drafts<i>에</i> <i>한</i> <i>줄</i> <i>저</i><i>장</i> → <i>응</i><i>답</i></code></pre></div>
+<p><strong>판정(Flink)과는 완전히 따로다.</strong> <code>events</code>를 읽기만 하고 <code>items</code>는 건드리지 않는다. 5장 약속(항목 상태는 Flink만 바꾼다)과 부딪히지 않는다.</p>
+<h3 id="api별로-데이터-어디서-가져오나">API별로 데이터 어디서 가져오나<a class="anchor" href="#api별로-데이터-어디서-가져오나" aria-label="이 제목의 링크">#</a></h3>
+<div class="table" tabindex="0"><table><thead><tr><th class="nw">API</th><th>가져오는 곳</th><th>조건</th></tr></thead><tbody><tr><td class="nw"><code>branches</code></td><td><code>events</code>의 <code>event_type='push'</code>, <code>actor_member</code> = 나, <code>branch</code>로 묶기</td><td><code>develop</code>·<code>main</code>·<code>master</code> 빼기, 최근 push 순</td></tr><tr><td class="nw"><code>branches</code> 의 <code>issue</code></td><td>브랜치 이름 앞 숫자 (<code>feature/<wbr>18-…</code> → 18) + 그 이슈의 마지막 <code>issue_changed</code> 행 <code>data.title</code></td><td>이슈 이벤트가 없으면 <code>title</code> null</td></tr><tr><td class="nw"><code>branches</code> 의 <code>mr</code></td><td>그 브랜치를 <code>data.source_branch</code>로 가진 마지막 <code>mr_*</code> 행</td><td><code>draft</code>는 있음. <strong><code>description_empty</code>는 events에 없음</strong> (아래 &quot;정할 것&quot;)</td></tr><tr><td class="nw"><code>pushes</code></td><td><code>push</code> 행 하나 = Push 하나, <code>data.commit_shas[]</code>로 <code>commit</code> 행 찾기</td><td>커밋 메시지 <code>data.message</code>, 파일 <code>data.files</code></td></tr><tr><td class="nw"><code>POST drafts</code></td><td>위 <code>pushes</code> 결과 + 템플릿 + LLM</td><td><code>based_on_after_sha</code> = 마지막 push의 <code>after_sha</code></td></tr><tr><td class="nw"><code>GET drafts</code></td><td><code>mr_drafts</code>에서 (나, 브랜치) 마지막 행</td><td><code>stale</code> = 지금 마지막 push <code>after_sha</code> ≠ <code>based_on_after_sha</code></td></tr></tbody></table></div>
+<h3 id="만들-파일-새-앱-mrwriter">만들 파일 (새 앱 <code>mrwriter</code>)<a class="anchor" href="#만들-파일-새-앱-mrwriter" aria-label="이 제목의 링크">#</a></h3>
+<div class="code diagram"><button class="copy" type="button">복사</button><pre tabindex="0"><code>backend/mrwriter/
+ ├─ models.py        MrDraft (ERD mr_drafts <i>표</i> <i>그</i><i>대</i><i>로</i>)
+ ├─ migrations/0001  mr_drafts <i>테</i><i>이</i><i>블</i>
+ │                   + events <i>인</i><i>덱</i><i>스</i> (project_id, branch, occurred_at) ← items <i>앱</i> <i>마</i><i>이</i><i>그</i><i>레</i><i>이</i><i>션</i><i>으</i><i>로</i> (Event <i>모</i><i>델</i><i>이</i> items<i>에</i> <i>있</i><i>음</i>)
+ ├─ collect.py       events → &quot;<i>내</i> <i>브</i><i>랜</i><i>치</i>&quot;, &quot;Push 1·2·3&quot; <i>모</i><i>으</i><i>기</i> (DB<i>만</i>, AI <i>없</i><i>음</i>)
+ ├─ template.py      GitLab API<i>로</i> MR.md <i>읽</i><i>기</i> (progress/gitlab.py<i>의</i> _get<i>처</i><i>럼</i>, 5<i>분</i> <i>캐</i><i>시</i>)
+ ├─ prompt.py        LLM<i>에</i> <i>보</i><i>낼</i> <i>입</i><i>력</i> <i>만</i><i>들</i><i>기</i> + <i>응</i><i>답</i> <i>검</i><i>사</i>(<i>근</i><i>거</i> <i>없</i><i>는</i> <i>문</i><i>장</i> <i>버</i><i>리</i><i>기</i>, <i>꼬</i><i>리</i><i>말</i> <i>붙</i><i>이</i><i>기</i>)
+ ├─ llm.py           LLM <i>호</i><i>출</i> <i>한</i> <i>곳</i> (<i>키</i><i>는</i> .env LLM_API_KEY, 30<i>초</i> timeout)
+ ├─ views.py         API 4<i>개</i>
+ └─ serializers.py
+backend/tests/test_mrwriter.py   LLM·GitLab<i>은</i> mock.patch<i>로</i> <i>가</i><i>짜</i></code></pre></div>
+<p><strong>LLM은 JSON으로 받는다</strong>: <code>{title, sections: {관련 이슈, 작업 내용, 리뷰 포인트}, sources: [{text, type, refs}]}</code>. 본문 마크다운은 서버가 템플릿 순서대로 조립한다. 그래야 ① 템플릿 모양이 안 깨지고 ② 문장마다 근거를 검사할 수 있고 ③ 꼬리말을 AI가 빼먹을 일이 없다. 체크리스트는 AI가 안 채우고 템플릿 그대로 둔다(사람이 직접 체크).</p>
+<h3 id="일정-1216-mvp-마감-다음">일정 (12/16 MVP 마감 다음)<a class="anchor" href="#일정-1216-mvp-마감-다음" aria-label="이 제목의 링크">#</a></h3>
+<div class="table" tabindex="0"><table><thead><tr><th class="nw">날짜</th><th>할 일</th><th>끝나면 되는 것</th></tr></thead><tbody><tr><td class="nw">12/16</td><td><strong>MVP 마감</strong>: 시연 시나리오 1~5 리허설. #28 머지</td><td></td></tr><tr><td class="nw">12/17</td><td>MVP 버그 버퍼. 짬 나면 LLM 정하고 키 받기, 프롬프트 초안을 손으로 돌려 보기(우리 레포 브랜치 하나로)</td><td>&quot;정할 것&quot; 1·2가 정해짐</td></tr><tr><td class="nw"><strong>12/18</strong></td><td><code>mrwriter</code> 앱, <code>mr_drafts</code>·<code>events</code> 인덱스 마이그레이션, <code>branches</code>·<code>pushes</code>(AI 없이) → <code>POST</code>·<code>GET drafts</code>(LLM, 근거 검사, 꼬리말, 504), 테스트</td><td>성현이 1·2단계 화면을 실제 API로 붙일 수 있다</td></tr><tr><td class="nw">12/19</td><td>성현 화면과 끝에서 끝까지, 나의 현황 배너, <code>openapi.json</code> 재생성, MR 열기(리뷰어 성현)</td><td>시연 시나리오 6번이 돈다</td></tr><tr><td class="nw">12/20</td><td>우리 레포 실제 브랜치로 초안 뽑아 보고 프롬프트 다듬기</td><td></td></tr><tr><td class="nw">12/21</td><td>버퍼 → 발표 준비</td><td></td></tr></tbody></table></div>
+<p>나중(설정 확장): <code>GET·PUT /<wbr>api/<wbr>settings/<wbr>mr-writer</code>와 저장 테이블, 코드 diff 보내기, connections의 <code>ai</code>(이번 주 사용 횟수).</p>
+<p>MVP가 밀리면 이 일정도 그대로 밀린다. 그때는 기획서 스코프 컷 1번(근거 표시 없이 초안만)부터 덜어낸다.</p>
+<h3 id="정할-것">정할 것<a class="anchor" href="#정할-것" aria-label="이 제목의 링크">#</a></h3>
+<ol>
+<li><strong>어느 LLM을 쓸지</strong>. 문서에는 &quot;LLM API&quot;와 <code>.env</code>의 <code>LLM_API_KEY</code>만 정해져 있다. <code>mr_drafts.model</code>에 이름을 남긴다</li>
+<li><strong>이슈 본문</strong>: AI에 &quot;이슈 제목·본문&quot;을 보낸다고 했는데 <code>events</code>의 <code>issue_changed</code>에는 <strong>제목만</strong> 있다. GitLab API로 본문을 읽을지(토큰 <code>GITLAB_API_TOKEN</code> 있음), 제목만 보낼지</li>
+<li><strong>&quot;본문 비어 있음&quot; (<code>description_empty</code>)</strong>: 정규화가 MR 이벤트에 본문을 안 싣는다. 성현에게 정규화에 <code>description_empty</code> 칸 하나를 부탁할지, GitLab API로 읽을지, 이 표시를 뺄지</li>
+<li>템플릿을 어느 브랜치에서 읽을지: <code>develop</code>(기본 브랜치 <code>projects.default_branch</code>)</li>
+</ol>
+<h3 id="성현에게-알려야-할-것-화면-1">성현에게 알려야 할 것 (화면)<a class="anchor" href="#성현에게-알려야-할-것-화면-1" aria-label="이 제목의 링크">#</a></h3>
+<ul>
+<li>[MR 메시지 만들기]: 먼저 <code>GET /<wbr>api/<wbr>mr-writer/<wbr>drafts?branch=</code> → 있으면 그 초안(<code>stale</code>이면 &quot;push가 더 쌓였어요&quot; + [다시 만들기] 권하기), 404면 <code>POST</code>. [다시 만들기]는 항상 <code>POST</code></li>
+<li><code>sources[].refs</code>는 배열 (칩 여러 개)</li>
+<li>브랜치 목록 태그에 &quot;AI 본문 사용함&quot; 없음. 본문 끝 <code>🤖 소통 비서 AI로 생성됨</code>은 서버가 붙여서 준다</li>
+<li>설정 화면의 &quot;MR 메시지 작성&quot; 카드는 나중 (12/18엔 API 없음)</li>
+</ul>
+<h3 id="공부-순서-추천-이번-범위-2">공부 순서 추천 (이번 범위)<a class="anchor" href="#공부-순서-추천-이번-범위-2" aria-label="이 제목의 링크">#</a></h3>
+<ol>
+<li><code>backend/<wbr>items/<wbr>threads.py</code>: <code>events</code>에서 JSONField로 찾는 법. <code>collect.py</code>가 거의 같은 모양이다</li>
+<li><code>backend/<wbr>progress/<wbr>gitlab.py</code> + <code>views.py</code>: 바깥 API 부르기, 실패하면 막지 않기, <code>cache</code>. 템플릿 읽기·LLM 호출에 그대로 쓴다</li>
+<li><code>backend/<wbr>tests/<wbr>test_progress.py</code>: <code>mock.patch</code>로 바깥 API를 가짜로 바꾸는 법. LLM 테스트도 이렇게</li>
+<li>Django <code>Max</code>·<code>values().annotate()</code>: &quot;브랜치별 push 수·마지막 push 시각&quot;을 쿼리 한 번에 묶는 법</li>
+</ol>
+</section>
+<section><h2 id="17-1217-29-mr-메시지-작성ai-만든-것"><span class="num">17<span class="dot">. </span></span><span>12/17: #29 MR 메시지 작성(AI) 만든 것</span><a class="anchor" href="#17-1217-29-mr-메시지-작성ai-만든-것" aria-label="이 제목의 링크">#</a></h2>
+<blockquote class="note"><p>브랜치 <code>feature/<wbr>29-mr-writer</code>. 16장 일정에서는 12/18에 만들 계획이었는데 <strong>하루 당겨 오늘 다 만들었다.</strong> 실데이터 시나리오 테스트는 12/18로 바꿨다. 테스트 백엔드 175개 통과. push·MR은 아직</p>
+</blockquote>
+<h3 id="커밋-순서-1">커밋 순서<a class="anchor" href="#커밋-순서-1" aria-label="이 제목의 링크">#</a></h3>
+<div class="table" tabindex="0"><table><thead><tr><th class="nw">커밋</th><th>한 일</th></tr></thead><tbody><tr><td class="nw"><code>513760b</code></td><td>develop 받아옴 (성현 #30 프론트 다듬기)</td></tr><tr><td class="nw"><code>02e1dba</code></td><td><code>.env</code>에 <code>GMS_KEY</code>·<code>GMS_BASE_URL</code>·<code>LLM_MODEL</code> (SSAFY GMS, <code>gpt-5.4-mini</code>)</td></tr><tr><td class="nw"><code>69bdb1f</code></td><td>이슈 템플릿 <code>Feature.md</code>·<code>Bug.md</code> 추가, <code>mrwriter</code> 앱 시작: 이슈 본문 칸 나누기, 제목 머리말 정하기</td></tr><tr><td class="nw"><code>60d000f</code></td><td><code>mr_drafts</code> 테이블, <code>events</code> 브랜치 인덱스, gunicorn <code>--timeout 60 --threads 4</code></td></tr><tr><td class="nw"><code>6fe570e</code></td><td>브랜치 목록 · push 목록 API</td></tr><tr><td class="nw"><code>fdff5cc</code></td><td>초안 만들기 · 다시 보기 API (GMS 호출, 근거 검사, 본문 조립)</td></tr><tr><td class="nw"><code>9e00a6a</code></td><td>프롬프트 말투(은아), 꼬리말에서 🤖 뺌, <code>openapi.json</code> 다시 생성</td></tr><tr><td class="nw"><code>075ab1e</code></td><td>설정: 코드 diff 보내기 켜고 끄기 + 설정 화면 주의 문구</td></tr><tr><td class="nw">(마지막)</td><td>문서 정리: 이 장, 개발컨벤션 이슈 템플릿·폴더 구조, ERD·API·목업·README</td></tr></tbody></table></div>
+<h3 id="16장-정할-것의-답">16장 &quot;정할 것&quot;의 답<a class="anchor" href="#16장-정할-것의-답" aria-label="이 제목의 링크">#</a></h3>
+<div class="table" tabindex="0"><table><thead><tr><th>정할 것</th><th>결정</th></tr></thead><tbody><tr><td>1. 어느 LLM</td><td><strong>SSAFY GMS</strong> (OpenAI 호환 <code>/<wbr>chat/<wbr>completions</code>), 모델 <code>gpt-5.4-mini</code>. 키는 <code>.env</code> <code>GMS_KEY</code></td></tr><tr><td>2. 이슈 본문</td><td>GitLab API로 읽는다. 못 읽으면 <code>events</code>의 제목만. 이슈 템플릿으로 썼으면 <strong>칸별로 나눠</strong> 보낸다</td></tr><tr><td>3. <code>description_empty</code></td><td>칸은 두고 항상 <code>null</code> (정규화가 MR 본문을 안 실음). 목업의 &quot;본문 비어 있음&quot; 표시도 뺌</td></tr><tr><td>4. 템플릿 브랜치</td><td><code>projects.default_branch</code> (develop). 못 읽으면 코드에 넣어 둔 같은 템플릿</td></tr><tr><td>(새로) 에러</td><td>키 없음 503 <code>ai_unavailable</code>, GMS 에러 502 <code>ai_error</code>, 30초 504 <code>ai_timeout</code></td></tr><tr><td>(새로) 근거 없는 답</td><td>근거를 버리고, 작업 내용이 다 빠지면 <strong>커밋 메시지로 채움</strong> (빈 초안 방지)</td></tr><tr><td>(새로) 코드 diff</td><td>12/15엔 &quot;나중&quot;이었는데 <strong>오늘 설정으로 켜고 끄게 함</strong>. 기본 꺼짐, 켜면 화면에 &quot;소스 코드가 외부 AI로 그대로 전달돼요&quot;</td></tr><tr><td>(새로) 꼬리말</td><td><code>소통 비서 AI로 생성됨</code> (🤖 뺌, 은아)</td></tr></tbody></table></div>
+<h3 id="전체-흐름-1">전체 흐름<a class="anchor" href="#전체-흐름-1" aria-label="이 제목의 링크">#</a></h3>
+<div class="code diagram"><button class="copy" type="button">복사</button><pre tabindex="0"><code>[<i>화</i><i>면</i>] <i>브</i><i>랜</i><i>치</i> <i>고</i><i>르</i><i>기</i> ─ GET /api/mr-writer/branches
+          │            GET /api/mr-writer/branches/{b}/pushes        ← collect.py (events<i>만</i> <i>읽</i><i>음</i>)
+          ▼
+   [MR <i>메</i><i>시</i><i>지</i> <i>만</i><i>들</i><i>기</i>] ─ GET /api/mr-writer/drafts?branch=b  ── <i>있</i><i>으</i><i>면</i> <i>그</i> <i>초</i><i>안</i> (+ stale), LLM <i>안</i> <i>부</i><i>름</i>
+          │ 404<i>면</i>
+          ▼
+        POST /api/mr-writer/drafts
+          ├ ① collect: <i>커</i><i>밋</i> <i>메</i><i>시</i><i>지</i>·<i>파</i><i>일</i>·<i>이</i><i>슈</i> <i>번</i><i>호</i>
+          ├ ② gitlab.py: <i>이</i><i>슈</i> <i>본</i><i>문</i>, MR.md(5<i>분</i> <i>캐</i><i>시</i>), (<i>설</i><i>정</i><i>이</i> <i>켜</i><i>졌</i><i>으</i><i>면</i>) compare diff
+          ├ ③ prompt.Facts → build_messages → llm.chat_json (GMS, JSON<i>으</i><i>로</i> <i>받</i><i>음</i>)
+          ├ ④ prompt.check_reply: <i>입</i><i>력</i><i>에</i> <i>없</i><i>는</i> <i>근</i><i>거</i> <i>버</i><i>리</i><i>기</i>, <i>머</i><i>리</i><i>말</i> <i>고</i><i>치</i><i>기</i>
+          ├ ⑤ prompt.assemble: <i>템</i><i>플</i><i>릿</i> <i>순</i><i>서</i><i>대</i><i>로</i> <i>본</i><i>문</i> + Closes #n + <i>꼬</i><i>리</i><i>말</i>
+          └ ⑥ mr_drafts<i>에</i> <i>한</i> <i>줄</i> → 200</code></pre></div>
+<p><strong>AI는 문장과 근거만 JSON으로 준다.</strong> 본문 마크다운은 서버가 조립한다. 그래서 템플릿 모양이 안 깨지고, 문장마다 근거를 검사할 수 있고, <code>Closes #</code>·체크리스트·꼬리말이 빠질 일이 없다.</p>
+<h3 id="폴더별로-보기-1">폴더별로 보기<a class="anchor" href="#폴더별로-보기-1" aria-label="이 제목의 링크">#</a></h3>
+<div class="code diagram"><button class="copy" type="button">복사</button><pre tabindex="0"><code>backend/mrwriter/
+ ├─ models.py        MrDraft (ERD <i>표</i> <i>그</i><i>대</i><i>로</i>), MrWriterSettings (<i>한</i> <i>줄</i>, send_code_diff)
+ ├─ migrations/      0001 mr_drafts, 0002 mr_writer_settings
+ ├─ collect.py       events → Branch · Push · Commit (dataclass). <i>브</i><i>랜</i><i>치</i> <i>목</i><i>록</i><i>과</i> push <i>목</i><i>록</i><i>이</i> <i>같</i><i>이</i> <i>씀</i>
+ ├─ gitlab.py        MR.md <i>템</i><i>플</i><i>릿</i>, <i>이</i><i>슈</i> <i>본</i><i>문</i>, compare diff. progress/gitlab.py<i>의</i> _get<i>을</i> <i>같</i><i>이</i> <i>씀</i> (raw <i>옵</i><i>션</i> <i>추</i><i>가</i>)
+ ├─ prompt.py        <i>이</i><i>슈</i> <i>칸</i> <i>나</i><i>누</i><i>기</i>, <i>머</i><i>리</i><i>말</i>, SYSTEM_PROMPT, <i>근</i><i>거</i> <i>검</i><i>사</i>, <i>본</i><i>문</i> <i>조</i><i>립</i>, diff <i>걸</i><i>러</i><i>내</i><i>기</i> (<i>순</i><i>수</i> <i>함</i><i>수</i>)
+ ├─ llm.py           GMS <i>호</i><i>출</i> <i>한</i> <i>곳</i>. <i>실</i><i>패</i><i>를</i> 503·502·504<i>로</i> <i>바</i><i>꿈</i>
+ ├─ serializers.py   <i>응</i><i>답</i> <i>모</i><i>양</i> (<i>명</i><i>세</i> 4.5·4.7)
+ └─ views.py         API 5<i>개</i>
+backend/items/migrations/0005   events (project_id, branch, occurred_at) <i>인</i><i>덱</i><i>스</i>. <i>칸</i><i>은</i> <i>안</i> <i>바</i><i>꿈</i> (Flink INSERT)
+backend/config/exceptions.py    NotFoundError(<i>문</i><i>장</i> <i>있</i><i>는</i> 404), AiUnavailable, AiError
+frontend/src/views/Settings.vue MR <i>메</i><i>시</i><i>지</i> <i>작</i><i>성</i> <i>카</i><i>드</i> (<i>성</i><i>현</i> <i>파</i><i>일</i>. <i>카</i><i>드</i> <i>하</i><i>나</i><i>만</i> <i>추</i><i>가</i>)
+.gitlab/issue_templates/        Feature.md · Bug.md (<i>시</i><i>나</i><i>리</i><i>오</i> 3-2·3-3)</code></pre></div>
+<h3 id="push-목록-규칙-실제-데이터를-보고-정함">push 목록 규칙 (실제 데이터를 보고 정함)<a class="anchor" href="#push-목록-규칙-실제-데이터를-보고-정함" aria-label="이 제목의 링크">#</a></h3>
+<ul>
+<li><code>commit_shas</code>는 <strong>오래된 순</strong>이다 (실제 DB로 확인)</li>
+<li><code>commit</code>은 SHA마다 한 번만 저장된다. develop을 머지해 오면 develop 커밋이 push에 같이 실리는데, 그 커밋은 이미 <code>branch = develop</code>으로 저장돼 있다. 그래서 <strong>&quot;이 브랜치로 저장된 commit 행&quot;만</strong> 쓰면 남의 커밋이 자연스럽게 빠진다. <code>Merge …</code> 커밋도 뺀다</li>
+<li>그렇게 빼고 커밋이 하나도 안 남은 push는 숨긴다. 단 <code>stale</code>은 숨긴 push까지 포함한 마지막 <code>after_sha</code>로 본다</li>
+<li>커밋 메시지는 화면엔 첫 줄, AI엔 전체</li>
+<li>머지된 MR의 브랜치는 목록에서 뺀다 (안 그러면 배너에 끝난 브랜치가 계속 남음)</li>
+</ul>
+<h3 id="이번에-새로-쓴-djangodrf파이썬-기능">이번에 새로 쓴 Django·DRF·파이썬 기능<a class="anchor" href="#이번에-새로-쓴-djangodrf파이썬-기능" aria-label="이 제목의 링크">#</a></h3>
+<div class="table" tabindex="0"><table><thead><tr><th>기능</th><th>하는 일</th><th>우리 코드</th></tr></thead><tbody><tr><td><code>&lt;path:branch&gt;</code> URL 변환기</td><td><code>/</code>가 든 값 받기. <code>%2F</code>는 서버가 <code>/</code>로 풀어서 넘긴다</td><td><code>config/<wbr>urls.py</code> pushes 경로</td></tr><tr><td><code>Meta.indexes</code></td><td>칸은 그대로 두고 인덱스만 추가</td><td><code>items/<wbr>models.py</code> Event</td></tr><tr><td>JSONField <code>__in</code> 조회</td><td>JSON 칸 값으로 여러 개 찾기</td><td><code>data__source_branch__in</code> (<code>collect.py</code>)</td></tr><tr><td><code>dataclass</code></td><td>DB 행을 화면·AI에 쓰기 좋은 모양으로</td><td><code>collect.Branch</code>·<code>Push</code>·<code>Commit</code>, <code>prompt.Facts</code>·<code>Draft</code></td></tr><tr><td>SingletonModel 재사용</td><td>한 줄짜리 설정</td><td><code>MrWriterSettings</code> (members의 <code>SingletonModel</code>, <code>SingletonSettingsView</code>)</td></tr><tr><td>SerializerMethodField (읽기 전용)</td><td>고정값을 응답에만 보여 주기</td><td><code>MrWriterSettingsSerializer</code></td></tr><tr><td><code>mock.patch.object(..., &quot;urlopen&quot;)</code></td><td>바깥 HTTP를 가짜로. 실패 7가지를 다 만들어 봄</td><td><code>test_llm_failures</code></td></tr><tr><td><code>cache</code></td><td>템플릿을 5분 동안 다시 안 읽기</td><td><code>gitlab.mr_template</code></td></tr><tr><td>gunicorn <code>--threads</code> · <code>--timeout</code></td><td>느린 요청(LLM) 하나가 worker를 죽이거나 막지 않게</td><td><code>backend/<wbr>Dockerfile</code></td></tr></tbody></table></div>
+<h3 id="하다가-찾은-것-1">하다가 찾은 것<a class="anchor" href="#하다가-찾은-것-1" aria-label="이 제목의 링크">#</a></h3>
+<ul>
+<li><strong>gunicorn 기본 timeout이 30초</strong>라 LLM 30초 제한과 겹친다. 그대로였으면 504 대신 연결이 끊겼다 → 60초</li>
+<li><strong>develop에 <code>MR.md</code>가 아직 없다</strong> (이 브랜치에만 있음). 그래서 GitLab에서 404 → 내장 템플릿을 썼다. 설계한 대로 동작. 이 MR이 머지돼야 GitLab 템플릿 목록에도 뜬다</li>
+<li><strong>머지된 브랜치는 GitLab에서 지워진다</strong> → compare diff가 404. 그때는 diff 없이 만들고 <code>sent_diff = false</code></li>
+<li><strong><code>_KEY</code>로 끝나는 이름</strong>(<code>GMS_KEY=…</code>)이 처음엔 안 가려졌다 → 가리는 이름에 <code>_key</code> 추가. <code>monkey</code>·<code>keyword</code>는 안 가려지는 것까지 테스트</li>
+<li>로컬 <code>node_modules</code>에 #30의 글꼴 패키지가 없어서 빌드가 깨졌다 → <code>npm ci</code></li>
+<li>Django 테스트 클라이언트로 실제 DB에 붙을 때 호스트가 <code>testserver</code>라 400 → <code>SERVER_NAME=&quot;localhost&quot;</code></li>
+</ul>
+<h3 id="실제로-돌려-본-것">실제로 돌려 본 것<a class="anchor" href="#실제로-돌려-본-것" aria-label="이 제목의 링크">#</a></h3>
+<ul>
+<li>실제 DB(postgres만 띄움)에 마이그레이션 3개 적용 (<code>items/<wbr>0005</code>, <code>mrwriter/<wbr>0001·0002</code>)</li>
+<li>은아 계정으로 브랜치·push 목록: 12/15 push <code>feature/<wbr>28-connections-prefix</code>(커밋 1, 파일 1)가 나오고 develop push는 빠짐</li>
+<li>실제 GMS로 초안: <strong>2.5초</strong>, <code>Closes #28</code>, 작업 내용 3 · 리뷰 포인트 1 전부 근거 있음. 다시 읽기 <code>stale = false</code>. 이때 만든 초안 1줄이 <code>mr_drafts</code>에 남아 있음</li>
+<li>실제 GitLab compare: 파일 7개·20개를 받아 걸러내기까지 (<strong>코드를 GMS에 보내 보지는 않음</strong>)</li>
+</ul>
+<h3 id="문서에서-고친-것-적힌-것과-다르게-진행한-곳">문서에서 고친 것 (적힌 것과 다르게 진행한 곳)<a class="anchor" href="#문서에서-고친-것-적힌-것과-다르게-진행한-곳" aria-label="이 제목의 링크">#</a></h3>
+<div class="table" tabindex="0"><table><thead><tr><th class="nw">문서</th><th>고친 것</th></tr></thead><tbody><tr><td class="nw">API 명세</td><td>4.5 &quot;12/18에 만든다&quot; → 12/17, 예시 <code>files</code> 경로 그대로, <code>description_empty: null</code>, <code>sent_diff</code>, push 목록 규칙, 근거 검사·본문 조립, 에러 3개. 4.7 설정 구현. 꼬리말</td></tr><tr><td class="nw">ERD</td><td>MR 메시지 작성 데이터 표(커밋 빼는 규칙, <code>stale</code>, 본문 비어 있음 못 함), <code>mr_writer_settings</code> 새 테이블, <code>sent_diff</code> 뜻</td></tr><tr><td class="nw">개발컨벤션</td><td>이슈 템플릿이 12/4 초안(<code>기능.md</code>·<code>버그.md</code>·<code>문서.md</code>) 그대로였음 → 시나리오 3-2·3-3 (<code>Feature.md</code>·<code>Bug.md</code>). 폴더 구조의 backend 앱을 실제대로(<code>agent</code> 없음, <code>schedules</code>·<code>mrwriter</code>). <code>LLM_API_KEY</code> → <code>GMS_KEY</code></td></tr><tr><td class="nw">기능정의서</td><td>E-01 설정: 코드 diff 켜고 끄기 + 주의 문구</td></tr><tr><td class="nw">화면 목업 v3</td><td>꼬리말 🤖 뺌, &quot;본문 비어 있음&quot; 표시 뺌(이유는 안내문에)</td></tr><tr><td class="nw">README</td><td><code>.env</code> 표에 GMS 3개, backend·폴더 설명에 MR 메시지 작성</td></tr></tbody></table></div>
+<h3 id="내일1218-할-일">내일(12/18) 할 일<a class="anchor" href="#내일1218-할-일" aria-label="이 제목의 링크">#</a></h3>
+<ol>
+<li><code>docker compose up -d --build</code> + <code>docker compose --profile tunnel up -d tunnel</code> (backend 이미지를 새로 빌드해야 <code>mrwriter</code>·<code>GMS_KEY</code>·gunicorn 옵션이 들어감). 컨테이너에서 <code>migrate</code> 자동</li>
+<li><strong>스택이 뜬 다음에</strong> <code>feature/<wbr>29-mr-writer</code> push → push·commit 이벤트가 <code>events</code>에 쌓이는지</li>
+<li>Swagger(<code>localhost:8001/<wbr>api/<wbr>docs</code>)에서 <code>feature/<wbr>29-mr-writer</code>로 초안 만들기 → 그 초안으로 MR 열기(리뷰어 성현)</li>
+<li>그 MR로 시나리오 테스트: 리뷰어 지정 → <code>[질문]</code> 코멘트 → &quot;해결했어요&quot; → Approve → 머지 (대기 시간 1~2분으로 줄였다가 되돌리기)</li>
+<li>머지되면 GitLab 템플릿 목록에 <code>MR</code>·<code>Feature</code>·<code>Bug</code>가 뜨는지</li>
+</ol>
+<h3 id="성현에게-알려야-할-것">성현에게 알려야 할 것<a class="anchor" href="#성현에게-알려야-할-것" aria-label="이 제목의 링크">#</a></h3>
+<ul>
+<li>MR 메시지 작성 API 5개가 다 있다 (명세 4.5·4.7, <code>openapi.json</code>). 화면 1·2단계와 나의 현황 배너를 붙일 수 있다</li>
+<li><code>files</code>는 레포 경로 그대로 (<code>frontend/<wbr>src/…</code>). 화면에서 파일 이름만 보이려면 잘라 쓰기</li>
+<li><code>mr.description_empty</code>는 항상 <code>null</code> → &quot;본문 비어 있음&quot; 표시 안 함</li>
+<li>초안 응답에 <code>sent_diff</code> 추가 (diff를 보내서 만든 초안이면 표시해 줘도 좋음)</li>
+<li>에러 <code>ai_unavailable</code>(503)·<code>ai_error</code>(502)·<code>ai_timeout</code>(504)의 <code>message</code>를 그대로 띄우면 됨</li>
+<li><strong><code>Settings.vue</code>에 MR 메시지 작성 카드를 추가했다</strong> (성현 파일). mock <code>db.js</code>에도 <code>mr-writer</code> 설정 값 추가</li>
+</ul>
+<h3 id="공부-순서-추천-이번-범위-3">공부 순서 추천 (이번 범위)<a class="anchor" href="#공부-순서-추천-이번-범위-3" aria-label="이 제목의 링크">#</a></h3>
+<ol>
+<li><code>backend/<wbr>mrwriter/<wbr>collect.py</code> 맨 위 설명 → <code>collect()</code>: events에서 push·commit을 묶는 법. develop 커밋이 왜 빠지는지</li>
+<li><code>backend/<wbr>mrwriter/<wbr>prompt.py</code>의 <code>check_reply</code> → <code>assemble</code>: AI 답을 믿지 않고 검사하는 법, 템플릿에 끼워 넣는 법</li>
+<li><code>backend/<wbr>mrwriter/<wbr>llm.py</code>: 바깥 API 실패를 우리 에러 코드로 바꾸는 법 (<code>TimeoutError</code>·<code>HTTPError</code>·<code>URLError</code>)</li>
+<li><code>backend/<wbr>tests/<wbr>test_mrwriter.py</code>의 <code>test_create_draft</code>: 응답 전체와 AI에 보낸 내용까지 한 테스트에 다 있다</li>
+</ol>
+</section>
+<section><h2 id="18-1219-로컬-스택-끄고다시-빌드켜고확인하는-순서"><span class="num">18<span class="dot">. </span></span><span>12/19: 로컬 스택 끄고·다시 빌드·켜고·확인하는 순서</span><a class="anchor" href="#18-1219-로컬-스택-끄고다시-빌드켜고확인하는-순서" aria-label="이 제목의 링크">#</a></h2>
+<blockquote class="note"><p>코드를 많이 바꾼 뒤 처음부터 다시 띄워서 테스트할 때 쓰는 순서. 명령은 전부 <strong>프로젝트 루트(<code>final-pjt/</code>)</strong> 에서 실행한다.</p>
+</blockquote>
+<h3 id="한눈에">한눈에<a class="anchor" href="#한눈에" aria-label="이 제목의 링크">#</a></h3>
+<div class="code diagram"><button class="copy" type="button">복사</button><pre tabindex="0"><code><i>끄</i><i>기</i> (down) → <i>다</i><i>시</i> <i>빌</i><i>드</i> (build) → <i>켜</i><i>기</i> (up) → tunnel <i>켜</i><i>기</i> → <i>상</i><i>태</i>·<i>잡</i>·<i>로</i><i>그</i> <i>확</i><i>인</i> → <i>화</i><i>면</i> <i>확</i><i>인</i> → (<i>끝</i><i>나</i><i>면</i>) <i>끄</i><i>기</i></code></pre></div>
+<h3 id="1-끄기">1. 끄기<a class="anchor" href="#1-끄기" aria-label="이 제목의 링크">#</a></h3>
+<div class="code"><button class="copy" type="button">복사</button><pre tabindex="0"><code>docker compose <span class="hljs-attr">--profile</span> tunnel down</code></pre></div>
+<ul>
+<li>컨테이너를 멈추고 삭제한다. <code>--profile tunnel</code>을 붙여야 tunnel도 같이 꺼진다</li>
+<li><strong>데이터(postgres·ES·HDFS 볼륨)는 남는다</strong></li>
+<li>⚠️ <code>down -v</code>는 <strong>볼륨까지 지워서 DB 데이터가 전부 날아간다</strong>. 처음부터 다시 시작할 때만 쓴다</li>
+</ul>
+<h3 id="2-다시-빌드">2. 다시 빌드<a class="anchor" href="#2-다시-빌드" aria-label="이 제목의 링크">#</a></h3>
+<div class="code"><button class="copy" type="button">복사</button><pre tabindex="0"><code>docker compose build</code></pre></div>
+<ul>
+<li><code>build:</code>가 있는 서비스(receiver·normalizer·backend·frontend·notifier·flink·airflow 등)를 바뀐 코드로 다시 만든다</li>
+<li>캐시가 꼬였다 싶을 때만 <code>docker compose build --no-cache</code> (오래 걸림)</li>
+</ul>
+<h3 id="3-켜기">3. 켜기<a class="anchor" href="#3-켜기" aria-label="이 제목의 링크">#</a></h3>
+<div class="code"><button class="copy" type="button">복사</button><pre tabindex="0"><code>docker compose up <span class="hljs-attr">-d</span> <span class="hljs-attr">--scale</span> notifier=0         <span class="hljs-comment"># profile 없는 서비스 전부 (알림은 한 명만 켠다)</span>
+docker compose <span class="hljs-attr">--profile</span> tunnel up <span class="hljs-attr">-d</span> tunnel    <span class="hljs-comment"># 실제 GitLab·MM 웹훅을 받을 때만</span></code></pre></div>
+<ul>
+<li>2·3번을 합쳐서 <code>docker compose up -d --build --scale notifier=0</code> 한 줄로 해도 된다</li>
+<li><code>-d</code>: 백그라운드 실행 (터미널이 로그에 붙잡히지 않음)</li>
+<li><strong>profile</strong>: 서비스에 붙인 꼬리표. 꼬리표가 붙은 서비스는 기본 <code>up</code>에서 빠지고 <code>--profile 이름</code>을 줄 때만 뜬다<ul>
+<li><code>tunnel</code> (profile <code>tunnel</code>): ngrok 고정 공개 주소(<code>.env</code>의 <code>NGROK_DOMAIN</code>) → <code>receiver:8000</code>. GitLab·MM 서버는 노트북의 localhost에 들어올 수 없어서 필요하다</li>
+<li><code>backfill</code> (profile <code>tools</code>): 지난 데이터를 다시 채울 때만 한 번 돌린다. 평소에 꺼져 있는 게 정상</li>
+</ul>
+</li>
+<li>켤 때 출력의 <code>Running</code> = 이미 떠 있어서 그대로 둠, <code>Started</code> = 이번에 새로 켬</li>
+</ul>
+<h3 id="4-확인">4. 확인<a class="anchor" href="#4-확인" aria-label="이 제목의 링크">#</a></h3>
+<div class="code"><button class="copy" type="button">복사</button><pre tabindex="0"><code><span class="hljs-comment"># ① 전체 상태</span>
+docker compose <span class="hljs-attr">--profile</span> tunnel ps <span class="hljs-attr">-a</span>
+
+<span class="hljs-comment"># ② Flink detector 잡 (30초~1분 기다린 뒤)</span>
+docker compose <span class="hljs-built_in">exec</span> jobmanager flink list
+
+<span class="hljs-comment"># ③ 최근 5분 로그에서 에러만</span>
+docker compose logs <span class="hljs-attr">--since</span> 5m | grep <span class="hljs-attr">-iE</span> <span class="hljs-string">&quot;error|exception|traceback&quot;</span> | <span class="hljs-built_in">tail</span> <span class="hljs-attr">-30</span>
+
+<span class="hljs-comment"># ④ 실시간 로그 (다른 터미널 탭에서, Ctrl+C로 끝)</span>
+docker compose logs <span class="hljs-attr">-f</span> <span class="hljs-attr">--tail</span> 50 receiver normalizer taskmanager notifier</code></pre></div>
+<p><strong>① 정상인 모습</strong></p>
+<div class="table" tabindex="0"><table><thead><tr><th>상태</th><th>서비스</th></tr></thead><tbody><tr><td><code>Exited (0)</code> (한 번 하고 끝나는 준비 작업. 0 = 성공)</td><td><code>kafka-init</code>(토픽 생성), <code>db-schema</code>(스키마 적용), <code>airflow-init</code>(Airflow DB·관리자 계정)</td></tr><tr><td><code>running</code> / <code>healthy</code></td><td>나머지 전부</td></tr><tr><td>안 떠 있어도 정상</td><td><code>backfill</code></td></tr></tbody></table></div>
+<p><strong>② 정상인 모습</strong>: <code>... : detector (RUNNING)</code></p>
+<ul>
+<li><code>detector-submit</code>이 30초마다 <code>flink list</code>로 확인하고, 잡이 없으면 <code>flink run</code>으로 제출한다. 그래서 <code>up</code> 직후에는 아직 없을 수 있다</li>
+<li>계속 안 보이면 <code>docker compose logs detector-submit</code>으로 제출이 실패한 이유를 본다</li>
+<li>jobmanager가 재시작돼서 잡을 다시 제출하면, Kafka는 읽던 위치부터 이어 읽지만 Flink 상태(대기 중 항목·타이머)는 비어서 시작한다</li>
+</ul>
+<p><strong>③·④ 로그 명령의 차이</strong></p>
+<ul>
+<li><code>--since 5m ... | tail -50</code>: <strong>한 번 찍고 끝</strong>. 다시 보려면 다시 실행한다</li>
+<li><code>-f</code>: <strong>계속 따라가며</strong> 새 줄을 출력한다. 켜 놔도 컨테이너에는 영향이 없고, Ctrl+C는 보기만 멈춘다</li>
+<li>⚠️ <code>-f</code>에 <code>| tail -50</code>을 붙이면 아무것도 안 나온다 (tail은 입력이 끝나야 출력하는데 <code>-f</code>는 끝나지 않음). 줄 수는 <code>--tail 50</code>으로 제한한다</li>
+<li><code>up -d</code>로 서비스가 다시 만들어지면 <code>-f</code>가 끊길 수 있다 → 다시 실행</li>
+</ul>
+<h3 id="5-화면">5. 화면<a class="anchor" href="#5-화면" aria-label="이 제목의 링크">#</a></h3>
+<div class="table" tabindex="0"><table><thead><tr><th>주소</th><th>화면</th><th>볼 때</th></tr></thead><tbody><tr><td><a href="http://localhost:3000">http://localhost:3000</a></td><td><strong>서비스 화면</strong> (nginx, 빌드된 프론트)</td><td>시연·테스트</td></tr><tr><td><a href="http://localhost:5173">http://localhost:5173</a></td><td>서비스 화면 (Vite 개발 서버)</td><td>프론트 코드를 고치면서 볼 때. 아래 참고</td></tr><tr><td><a href="http://localhost:8082">http://localhost:8082</a></td><td>Flink 대시보드</td><td>detector 잡 상태·처리량 (<code>flink list</code>를 화면으로)</td></tr><tr><td><a href="http://localhost:8090">http://localhost:8090</a></td><td>Airflow</td><td>일일 배치 DAG 결과. ID <code>admin</code> / 비밀번호는 <code>.env</code>의 <code>AIRFLOW_ADMIN_PASSWORD</code></td></tr><tr><td><a href="http://localhost:9870">http://localhost:9870</a></td><td>HDFS NameNode</td><td>Utilities → Browse the file system → <code>/<wbr>sotong</code></td></tr><tr><td><a href="http://localhost:8001/api/docs">http://localhost:8001/api/docs</a></td><td>backend Swagger</td><td>API 직접 호출</td></tr><tr><td><a href="http://localhost:9200">http://localhost:9200</a></td><td>Elasticsearch</td><td>JSON만 나옴. 살아 있는지 확인용</td></tr></tbody></table></div>
+<p>화면이 없는 서비스: <code>receiver</code>(8000, 웹훅 받는 곳), <code>postgres</code>(5432, DBeaver·psql로), <code>kafka</code>(29092, CLI·로그로)</p>
+<p><strong>3000 vs 5173</strong></p>
+<div class="table" tabindex="0"><table><thead><tr><th class="nw"></th><th>3000</th><th>5173</th></tr></thead><tbody><tr><td class="nw">정체</td><td>Docker <code>frontend</code> 컨테이너 (nginx)</td><td><code>npm run dev</code> (Vite)</td></tr><tr><td class="nw">켜는 법</td><td><code>up -d</code>로 이미 떠 있음</td><td><code>frontend/</code>에서 <code>npm run dev</code></td></tr><tr><td class="nw">코드를 고치면</td><td>반영 안 됨 → <code>docker compose up -d --build frontend</code></td><td>저장하는 즉시 반영</td></tr><tr><td class="nw"><code>/<wbr>api</code></td><td>nginx → <code>backend:8000</code></td><td>Vite proxy → <code>localhost:8001</code></td></tr></tbody></table></div>
+<ul>
+<li>같은 backend 컨테이너에 붙기 때문에 데이터는 똑같다</li>
+<li><strong>pull한 변경에 <code>frontend/<wbr>package.json</code>이 있으면 <code>frontend/</code>에서 <code>npm install</code></strong> 을 먼저 한다. <code>node_modules</code>는 git으로 관리되지 않아서 pull만으로는 채워지지 않는다<ul>
+<li>12/19: 성현 커밋(#34)에서 SUIT 폰트(<code>@sun-typeface/<wbr>suit</code>)가 추가됐는데 설치를 안 해서 5173에서 <code>Failed to resolve import &quot;.../<wbr>SUIT-Variable.css&quot;</code> 에러가 났다. 3000은 이미지를 빌드할 때 <code>npm ci</code>로 설치해서 괜찮았다</li>
+<li>내 npm 버전이 팀과 달라서 <code>npm install</code> 뒤에 <code>package-lock.json</code>의 <code>&quot;peer&quot;: true</code> 줄이 빠지는 diff가 생긴다 → 커밋하지 말고 <code>git checkout -- frontend/<wbr>package-lock.json</code>으로 되돌린다</li>
+</ul>
+</li>
+</ul>
+<h3 id="6-끝나면-끄기">6. 끝나면 끄기<a class="anchor" href="#6-끝나면-끄기" aria-label="이 제목의 링크">#</a></h3>
+<div class="code"><button class="copy" type="button">복사</button><pre tabindex="0"><code>docker compose <span class="hljs-attr">--profile</span> tunnel down        <span class="hljs-comment"># 데이터는 남는다 (-v 붙이지 않기!)</span></code></pre></div>
+<ul>
+<li>잠깐 멈추기만 하려면 <code>docker compose --profile tunnel stop</code> (컨테이너가 남아서 <code>start</code>로 바로 다시 켤 수 있다)</li>
+<li>5173을 켰다면 그 터미널에서 Ctrl+C</li>
+</ul>
+<h3 id="문제가-생기면">문제가 생기면<a class="anchor" href="#문제가-생기면" aria-label="이 제목의 링크">#</a></h3>
+<div class="table" tabindex="0"><table><thead><tr><th>증상</th><th>할 것</th></tr></thead><tbody><tr><td>서비스 하나가 계속 재시작됨</td><td><code>docker compose logs --tail 100 &lt;서비스명&gt;</code></td></tr><tr><td>그 서비스만 다시 빌드하고 싶음</td><td><code>docker compose up -d --build &lt;서비스명&gt;</code></td></tr><tr><td><code>up</code> 할 때 노란 <code>! namenode / datanode ... platform (linux/<wbr>amd64) does not match ... (linux/<wbr>arm64/<wbr>v8)</code></td><td><strong>경고일 뿐이니 무시</strong>. <code>apache/<wbr>hadoop:3.4.1</code> 이미지가 인텔(amd64)용만 있어서 M칩 Mac에서는 Rosetta 에뮬레이션으로 돈다. 바로 옆 줄이 <code>Healthy</code>/<code>Started</code>면 정상. 메시지를 없애려면 compose의 두 서비스에 <code>platform: linux/<wbr>amd64</code> 추가</td></tr><tr><td>Airflow 로그인이 안 됨</td><td>계정은 <code>airflow-init</code>이 처음 실행될 때 <a href="../../airflow/init.sh">airflow/init.sh</a>가 <code>.env</code> 값으로 만든다. 그 뒤에 <code>.env</code>를 바꿨으면 반영 안 됨 → <code>docker compose up airflow-init</code></td></tr><tr><td>5173 import 에러</td><td><code>frontend/</code>에서 <code>npm install</code></td></tr><tr><td>컨테이너는 다 <code>Up</code>인데 새 항목이 안 생김</td><td><code>docker compose exec jobmanager flink list</code>. <code>RESTARTING</code>이 계속되면 잡이 죽고 있는 것 → <a href="http://localhost:8082">http://localhost:8082</a> 에서 잡 → Exceptions (21장 ①)</td></tr><tr><td>MM 알림이 안 옴</td><td>내 notifier는 일부러 꺼 둔 것(21장 ③). 성현 쪽 notifier가 켜져 있는지 먼저 물어본다</td></tr><tr><td>MM 알림이 두 번 옴</td><td>둘 다 notifier를 켠 것. 한쪽에서 <code>docker compose stop notifier</code></td></tr><tr><td>파이프라인 상태에 <code>전체</code> 표시가 붙고 프로젝트마다 숫자가 같음</td><td>그 프로젝트의 실행 기록이 아직 없어서 합친 기록을 보여 주는 것. 다음 배치가 돌면 나뉜다 (21장 ②)</td></tr><tr><td>파이프라인 상태 표에 HDFS 적재·팀 소통 일지·파일 추이가 없음 / Airflow <code>sotong_daily</code> 실패 (Spark 출력 없이 바로 끝남)</td><td><code>airflow/<wbr>Dockerfile</code>의 <code>JAVA_HOME</code>이 인텔(amd64) 경로로 고정돼 있어서, M칩 Mac에서는 Java(arm64)를 못 찾는다. <strong>루트의 <code>docker-compose.override.yml</code>(내 Mac 전용, <code>.git/<wbr>info/<wbr>exclude</code>로 커밋 안 됨)이 <code>JAVA_HOME</code>을 arm64 경로로 덮어쓴다.</strong> compose가 자동으로 같이 읽으니 따로 할 건 없다. 실패한 날짜 다시 돌리기: <code>docker compose exec airflow airflow tasks clear sotong_daily -s &lt;실행시각&gt; -e &lt;실행시각&gt; -y</code> 또는 <code>dags trigger ... -c '{&quot;day&quot;: &quot;YYYY-MM-DD&quot;}'</code></td></tr></tbody></table></div>
+<h3 id="참고-이번에-짚은-서비스-역할">참고: 이번에 짚은 서비스 역할<a class="anchor" href="#참고-이번에-짚은-서비스-역할" aria-label="이 제목의 링크">#</a></h3>
+<div class="code diagram"><button class="copy" type="button">복사</button><pre tabindex="0"><code>GitLab / Mattermost
+     │ <i>웹</i><i>훅</i> (<i>인</i><i>터</i><i>넷</i>)
+     ▼
+ngrok <i>공</i><i>개</i> <i>주</i><i>소</i> ─tunnel─▶ receiver ─▶ Kafka ─▶ normalizer ─▶ Flink detector ─▶ Postgres ─▶ notifier(MM <i>알</i><i>림</i>)
+                                                                                 │                backend ─▶ frontend
+                                                                                 ▼
+                                    <i>매</i><i>일</i> 00:30 Airflow sotong_daily:
+                                    ① hdfs_load  <i>어</i><i>제</i> events·items → HDFS <i>날</i><i>짜</i> <i>폴</i><i>더</i> (+ <i>건</i><i>수</i> <i>대</i><i>조</i>)
+                                    ② daily_report  <i>그</i><i>날</i> <i>폴</i><i>더</i> Spark <i>집</i><i>계</i> → daily_stats (<i>팀</i> <i>소</i><i>통</i> <i>일</i><i>지</i>)
+                                    ③ file_trends  <i>최</i><i>근</i> 7<i>일</i> <i>폴</i><i>더</i> → <i>논</i><i>의</i><i>가</i> <i>몰</i><i>린</i> <i>파</i><i>일</i> → HDFS <i>결</i><i>과</i> + Postgres file_trends</code></pre></div>
+<ul>
+<li><strong>receiver</strong>: 웹훅을 받아서 토큰을 검사한 뒤 Kafka에 넣는다. Kafka가 죽었을 때는 파일로 쌓아 둔다</li>
+<li><strong>tunnel</strong>: 바깥에서 receiver로 들어오는 통로. 끄면 외부 웹훅만 못 받고, 로컬에서 receiver로 직접 보내는 테스트는 된다</li>
+<li><strong>HDFS(namenode·datanode)</strong>: 원본을 날짜별 폴더로 오래 보관하고 Spark가 집계할 때 읽는 저장소. 무거운 집계를 서비스 DB(Postgres)에서 떼어 놓는 역할이고, 화면은 HDFS를 직접 읽지 않는다 (명세 F1304·F1307). namenode = 목차, datanode = 실제 데이터</li>
+<li>지난 날짜를 다시 집계하기: <code>docker compose exec airflow airflow dags trigger sotong_daily -c '{&quot;day&quot;: &quot;2026-12-17&quot;}'</code></li>
+</ul>
+</section>
+<section><h2 id="19-1218-33-백필-맞추기-32-mr-메시지-종합지난-mr-근거"><span class="num">19<span class="dot">. </span></span><span>12/18: #33 백필 맞추기, #32 MR 메시지 종합·지난 MR 근거</span><a class="anchor" href="#19-1218-33-백필-맞추기-32-mr-메시지-종합지난-mr-근거" aria-label="이 제목의 링크">#</a></h2>
+<blockquote class="note"><p>17장 &quot;내일(12/18) 할 일&quot;은 시나리오 테스트 대신 <strong>성현 #34(파이프라인 명세 반영)에 백엔드를 맞추는 일</strong>과 <strong>MR 메시지 품질 올리기</strong>로 바뀌었다. 둘 다 develop에 머지됨(<code>073b1f7</code> #34, <code>2ad670a</code> #32).</p>
+</blockquote>
+<h3 id="커밋-순서-2">커밋 순서<a class="anchor" href="#커밋-순서-2" aria-label="이 제목의 링크">#</a></h3>
+<div class="table" tabindex="0"><table><thead><tr><th>커밋</th><th class="nw">누가</th><th>한 일</th></tr></thead><tbody><tr><td><code>241d410</code> <code>0a52e58</code></td><td class="nw">은아 #33</td><td>백필 이벤트에 맞추기: 연결 상태 <code>last_event_at</code>에서 <code>data.via = 'backfill'</code> 행 빼기. MR·이슈의 &quot;가장 최근 한 건&quot;은 <code>occurred_at</code>, 같으면 <code>received_at</code> 순</td></tr><tr><td><code>35392e2</code> <code>1bf647e</code></td><td class="nw">은아 #32</td><td>MR 메시지를 커밋마다 한 줄이 아니라 <strong>요약 + 목적별 묶음(세부) + 리뷰 부탁</strong>으로 종합. [다시 만들기]는 내 마지막 초안 + 그 뒤 커밋을 같이 보냄. 근거 모양 <code>{section, text, refs: {commit, file, issue, mr, branch}}</code>. 코드 diff 기본 켜짐(<code>mrwriter/<wbr>0003</code>)</td></tr><tr><td><code>96ab93e</code></td><td class="nw">성현 #34</td><td>데이터 파이프라인 명세 반영: 백필·주기 수집, 논의 문서·임베딩, HDFS·Spark 일지·파일 추이, ES 검색, 추천, insights API·화면</td></tr><tr><td><code>7ee4632</code></td><td class="nw">성현</td><td>MR 색인 칸과 <code>search_mrs</code> (비슷한 지난 MR 검색)</td></tr><tr><td><code>c7ae306</code> <code>5e40e6e</code></td><td class="nw">은아 #32</td><td>MR 메시지가 검색이 찾은 <strong>비슷한 지난 MR</strong>을 근거로 씀(F1306 검색 → F1308 RAG). <code>MRWRITER_SEARCH_MRS</code>로 성현 <code>search_mrs</code> 연결. 검색이 실패해도 초안은 만듦</td></tr><tr><td><code>5c0bb24</code> <code>6189fa8</code></td><td class="nw">은아 #32</td><td>판정규칙 v2.2: 질문한 사람의 &quot;해결했어요&quot;로도 코멘트 항목이 닫힘(<code>asker_resolved</code>, <code>items/<wbr>0006</code>). 닫힘 문구·닫히는 조건</td></tr><tr><td><code>98c1afd</code></td><td class="nw">성현 #36</td><td>MR 메시지 작성 화면, insights API 문서(명세 4.8)</td></tr><tr><td><code>5294907</code></td><td class="nw">은아 #32</td><td>화면 근거 목록을 새 모양에 맞춤, &quot;검색으로 찾은 비슷한 지난 MR&quot; 보여 주기(<code>mrwriter/<wbr>0004 past_mrs</code>)</td></tr><tr><td><code>57b360c</code></td><td class="nw">은아 #32</td><td>설정 연결 상태에 AI(GMS) 연결 + <strong>이번 주 토큰 사용량</strong>(<code>mrwriter/<wbr>0005 tokens_used</code>)</td></tr><tr><td><code>1d40326</code> <code>734fce0</code> <code>51d6678</code></td><td class="nw">은아 #32</td><td><code>asker_resolved</code> 이력 테스트, 세부 줄을 명사형으로(실제 GMS 3번, 20줄 모두 명사형)</td></tr></tbody></table></div>
+<h3 id="하다가-찾은-것-2">하다가 찾은 것<a class="anchor" href="#하다가-찾은-것-2" aria-label="이 제목의 링크">#</a></h3>
+<ul>
+<li>백필로 들어온 이벤트까지 세면 웹훅이 끊겨도 연결 상태가 &quot;정상&quot;으로 보인다 → 백필 행은 빼고 웹훅 행만 센다</li>
+<li>이슈 본문이 없을 때 제목만 보고 &quot;완료 조건&quot;을 지어내던 문제 → 이슈 본문이 없으면 이슈를 근거로 못 쓰게</li>
+<li>지난 MR<strong>만</strong> 근거로 단 문장은 버린다. 이번 커밋·파일·이슈 근거가 하나는 있어야 한다</li>
+<li>실데이터에서 세부 줄 말투가 섞임(&quot;~해요&quot;와 명사형) → 프롬프트에 좋은 예·나쁜 예</li>
+</ul>
+</section>
+<section><h2 id="20-1219-38-프로젝트-여러-개-연결"><span class="num">20<span class="dot">. </span></span><span>12/19: #38 프로젝트 여러 개 연결</span><a class="anchor" href="#20-1219-38-프로젝트-여러-개-연결" aria-label="이 제목의 링크">#</a></h2>
+<blockquote class="note"><p>사이드바의 <code>final-pjt</code>를 누르면 드롭다운이 열리고, 내가 팀원인 다른 프로젝트(레포 + MM 채널)로 바꿀 수 있다. 바꾸면 대시보드·설정·MR 작성이 그 프로젝트 기준이 된다. 관리자가 <code>/<wbr>admin</code>에서 프로젝트를 등록한다. 브랜치 <code>feature/<wbr>38-multi-project</code> → develop 머지(<code>a1a977f</code>, 성현 16:12).</p>
+</blockquote>
+<h3 id="그날-develop에-먼저-들어온-것-성현">그날 develop에 먼저 들어온 것 (성현)<a class="anchor" href="#그날-develop에-먼저-들어온-것-성현" aria-label="이 제목의 링크">#</a></h3>
+<div class="table" tabindex="0"><table><thead><tr><th>커밋</th><th>한 일</th></tr></thead><tbody><tr><td><code>630230d</code> #37</td><td>심화 F1312 기간별 비교, F1314 검색 자동완성. 일일 배치 catchup, airflow가 datanode를 기다림</td></tr><tr><td><code>e0e9e44</code></td><td>시나리오 S1·S9·S11 점검: 웹훅 시각 쿼리, 주기 수집 워터마크, Airflow 웹서버 PID, 설정·탭 표시</td></tr><tr><td><code>0ecdbe9</code> (#38 머지 뒤)</td><td><strong>검색 자동완성도 프로젝트별</strong>, 화면 글 검색과 검색어 강조 (21장)</td></tr></tbody></table></div>
+<h3 id="정한-것-질문과-답">정한 것 (질문과 답)<a class="anchor" href="#정한-것-질문과-답" aria-label="이 제목의 링크">#</a></h3>
+<div class="table" tabindex="0"><table><thead><tr><th>질문</th><th>결정</th></tr></thead><tbody><tr><td>레포·채널은 누가 연결하나</td><td><strong>관리자가 등록, 사용자는 고르기만.</strong> 개인 GitLab·MM 토큰은 안 받는다</td></tr><tr><td>다른 사람 레포·채널의 토큰은?</td><td>레포·채널 관리자가 <strong>서비스 전용 값 4개</strong>를 만들어 넘긴다: GitLab 웹훅 secret(직접 정한 문자열), Project Access Token(<code>read_api</code>), MM Outgoing 토큰, MM Incoming URL</td></tr><tr><td>프로젝트별로 나누는 것</td><td>팀원 + <strong>역할도 프로젝트별</strong>(ERD 확인 필요 9). 규칙·대기 시간·알림 설정은 전체 공통</td></tr><tr><td>순서</td><td>문서 → 백엔드·화면 → 파이프라인 (원래 성현 담당이던 파이프라인도 은아가 함)</td></tr><tr><td>일정</td><td>프로젝트별 (팀 현황 캘린더가 프로젝트를 따라 바뀌어야 해서)</td></tr><tr><td>파이프라인 상태 화면</td><td>전체 기준 (파이프라인은 하나) → <strong>12/20에 프로젝트별로 바뀜</strong> (21장)</td></tr></tbody></table></div>
+<h3 id="커밋-순서-3">커밋 순서<a class="anchor" href="#커밋-순서-3" aria-label="이 제목의 링크">#</a></h3>
+<div class="table" tabindex="0"><table><thead><tr><th class="nw">커밋</th><th>한 일</th></tr></thead><tbody><tr><td class="nw"><code>4991011</code></td><td>문서: ADR-002, ERD v0.4, API 명세 v0.4, Kafka 명세 메모, 기능정의서 E-08, 기획서, 목업 드롭다운, <code>파이프라인_프로젝트여러개_설계.md</code></td></tr><tr><td class="nw"><code>3b73782</code></td><td>백엔드·화면: 비밀 값 칸, <code>project_members</code>, <code>schedules.project_id</code>, <code>/<wbr>admin</code>, <code>GET /<wbr>api/<wbr>projects</code>, <code>X-Project-Id</code>, 알림을 프로젝트 채널로, 사이드바 드롭다운</td></tr><tr><td class="nw"><code>76a323c</code></td><td>역할도 프로젝트별: <code>project_member_roles</code></td></tr><tr><td class="nw"><code>c988d10</code></td><td>파이프라인: 수신·정규화·감지·백필·주기 수집·Spark</td></tr></tbody></table></div>
+<h3 id="요청-하나가-어느-프로젝트-기준인지">요청 하나가 어느 프로젝트 기준인지<a class="anchor" href="#요청-하나가-어느-프로젝트-기준인지" aria-label="이 제목의 링크">#</a></h3>
+<div class="code diagram"><button class="copy" type="button">복사</button><pre tabindex="0"><code>[<i>화</i><i>면</i>] <i>사</i><i>이</i><i>드</i><i>바</i><i>에</i><i>서</i> <i>고</i><i>름</i> → localStorage 'sotong:project' → <i>모</i><i>든</i> <i>요</i><i>청</i><i>에</i> X-Project-Id <i>헤</i><i>더</i>
+          │
+          ▼
+members/projects.py current_project(request)
+   <i>헤</i><i>더</i> <i>없</i><i>음</i>      → <i>기</i><i>본</i> <i>프</i><i>로</i><i>젝</i><i>트</i> (.env GITLAB_PROJECT_ID<i>가</i> <i>내</i> <i>것</i><i>이</i><i>면</i> <i>그</i><i>것</i>, <i>아</i><i>니</i><i>면</i> id <i>가</i><i>장</i> <i>작</i><i>은</i> <i>것</i>)
+   <i>내</i> <i>프</i><i>로</i><i>젝</i><i>트</i> <i>아</i><i>님</i> → 404 not_found  (<i>남</i><i>의</i> <i>프</i><i>로</i><i>젝</i><i>트</i><i>가</i> <i>있</i><i>는</i><i>지</i> <i>안</i> <i>알</i><i>려</i> <i>주</i><i>려</i><i>고</i> 403 <i>아</i><i>님</i>)
+   <i>내</i> <i>프</i><i>로</i><i>젝</i><i>트</i> 0<i>개</i> → 404 no_project
+   <i>숫</i><i>자</i> <i>아</i><i>님</i>      → 400</code></pre></div>
+<div class="table" tabindex="0"><table><thead><tr><th class="nw">기준</th><th>API</th></tr></thead><tbody><tr><td class="nw">고른 프로젝트</td><td>나의·팀 현황, 마일스톤, 일정, MR 작성, 검색·통계, 설정 팀원·연결, 파이프라인 상태(12/20부터)</td></tr><tr><td class="nw">항목의 프로젝트</td><td>항목 상세, 비슷한 항목 (헤더와 상관없이 그 항목 프로젝트의 팀원인지 봄)</td></tr><tr><td class="nw">전체 공통</td><td>로그인·me, 프로젝트 목록, 감지 기준, 알림 설정, MR 작성 설정</td></tr></tbody></table></div>
+<p>Member의 <code>roles</code>도 같은 기준이다: 고른 프로젝트 / 항목·일정은 그 객체의 프로젝트 / me·로그인은 헤더 또는 기본 프로젝트. 그 프로젝트 팀원이 아니면 <code>[]</code>.</p>
+<h3 id="비밀-값을-어떻게-두나">비밀 값을 어떻게 두나<a class="anchor" href="#비밀-값을-어떻게-두나" aria-label="이 제목의 링크">#</a></h3>
+<div class="table" tabindex="0"><table><thead><tr><th>값</th><th>저장</th><th>이유</th></tr></thead><tbody><tr><td>GitLab 웹훅 secret, MM Outgoing 토큰</td><td>SHA-256 <strong>해시</strong> (<code>*_hash</code>)</td><td>들어온 값과 <strong>비교만</strong> 하면 됨 → 원래 값을 몰라도 됨</td></tr><tr><td>GitLab API 토큰, MM Incoming URL</td><td>Fernet <strong>암호화</strong> (<code>*_enc</code>)</td><td>우리가 <strong>꺼내서 써야</strong> 함(API 호출, 알림 보내기) → 풀 수 있어야 함</td></tr></tbody></table></div>
+<ul>
+<li>키는 <code>.env</code>의 <code>SECRETS_ENCRYPTION_KEY</code> (직접 만듦: <code>openssl rand -base64 32 | tr '+/' '-_'</code>, 44자, 끝이 <code>=</code>). 잃으면 저장한 토큰·URL을 <code>/<wbr>admin</code>에서 다시 넣어야 한다</li>
+<li>처음 프로젝트(<code>GITLAB_PROJECT_ID</code>)만, 칸이 비었거나 못 풀면 <code>.env</code> 값으로 대신한다 (비상용)</li>
+<li><code>/<wbr>admin</code>의 비밀 값 칸은 <strong>넣기만</strong> 한다. 저장한 값은 다시 안 보이고 &quot;저장됨&quot;만. 비우고 저장하면 그대로 둔다</li>
+</ul>
+<h3 id="폴더별로-보기-백엔드화면">폴더별로 보기 (백엔드·화면)<a class="anchor" href="#폴더별로-보기-백엔드화면" aria-label="이 제목의 링크">#</a></h3>
+<div class="code diagram"><button class="copy" type="button">복사</button><pre tabindex="0"><code>backend/members/
+ ├─ secrets.py        hash_secret · matches(hmac.compare_digest) · encrypt · decrypt
+ ├─ projects.py       current_project · my_projects · default_project · roles_project_id · NoProject
+ ├─ admin.py          ProjectForm(<i>비</i><i>밀</i> <i>값</i> <i>칸</i> 4<i>개</i>) · ProjectMemberForm(<i>역</i><i>할</i> <i>체</i><i>크</i> <i>칸</i>) · MemberAdmin
+ ├─ models.py         Project <i>칸</i> <i>추</i><i>가</i> · ProjectMember · ProjectMemberRole · ROLES_PREFETCH
+ ├─ migrations/0005   projects <i>칸</i>, project_members (<i>있</i><i>던</i> <i>활</i><i>성</i> <i>팀</i><i>원</i> <i>전</i><i>원</i><i>을</i> <i>처</i><i>음</i> <i>프</i><i>로</i><i>젝</i><i>트</i><i>에</i>)
+ ├─ migrations/0006   project_member_roles (<i>있</i><i>던</i> member_roles<i>를</i> <i>처</i><i>음</i> <i>프</i><i>로</i><i>젝</i><i>트</i><i>로</i> <i>복</i><i>사</i>, member_roles<i>는</i> <i>남</i><i>김</i>)
+ └─ management/commands/load_config.py   <i>처</i><i>음</i> <i>프</i><i>로</i><i>젝</i><i>트</i><i>에</i> .env <i>값</i>·<i>채</i><i>널</i>·<i>팀</i><i>원</i>·<i>역</i><i>할</i> (<i>빈</i> <i>칸</i><i>만</i>, --overwrite<i>면</i> <i>덮</i><i>어</i><i>씀</i>)
+backend/schedules/migrations/0002   schedules.project_id (<i>있</i><i>던</i> <i>일</i><i>정</i><i>은</i> <i>처</i><i>음</i> <i>프</i><i>로</i><i>젝</i><i>트</i><i>로</i> <i>채</i><i>운</i> <i>뒤</i> NOT NULL)
+backend/notifier/    <i>항</i><i>목</i> <i>프</i><i>로</i><i>젝</i><i>트</i><i>의</i> Incoming URL<i>로</i> <i>보</i><i>냄</i>, <i>아</i><i>침</i> <i>요</i><i>약</i><i>은</i> <i>프</i><i>로</i><i>젝</i><i>트</i><i>마</i><i>다</i>
+backend/progress·mrwriter/gitlab.py   GitLab <i>호</i><i>출</i><i>에</i> <i>그</i> <i>프</i><i>로</i><i>젝</i><i>트</i><i>의</i> API <i>토</i><i>큰</i>
+frontend/src/api.js              X-Project-Id <i>헤</i><i>더</i>, api.projects()
+frontend/src/layouts/AppShell.vue <i>드</i><i>롭</i><i>다</i><i>운</i>, <i>바</i><i>꾸</i><i>면</i> RouterView<i>를</i> :key<i>로</i> <i>새</i><i>로</i> <i>그</i><i>림</i> + <i>내</i> <i>정</i><i>보</i>(<i>역</i><i>할</i>) <i>다</i><i>시</i> <i>부</i><i>름</i></code></pre></div>
+<h3 id="파이프라인-c988d10">파이프라인 (<code>c988d10</code>)<a class="anchor" href="#파이프라인-c988d10" aria-label="이 제목의 링크">#</a></h3>
+<div class="table" tabindex="0"><table><thead><tr><th class="nw">곳</th><th>바뀐 것</th></tr></thead><tbody><tr><td class="nw">수신</td><td>GitLab은 본문 <code>project.id</code>, MM은 <code>channel_id</code>로 <code>projects</code> 행을 찾아 토큰 해시 비교. 등록 안 된 레포·채널은 401. 처음 보는 id면 바로 다시 읽기(10초에 한 번까지). DB가 죽으면 직전 목록으로 계속</td></tr><tr><td class="nw">정규화</td><td>MM 글은 채널로 프로젝트를 찾음(없으면 버림). <code>tick</code>은 활성 프로젝트마다</td></tr><tr><td class="nw">감지</td><td>받는 사람은 그 프로젝트 팀원 중에서만, 역할은 그 프로젝트에서의 역할. 팀원이 아닌 사람은 그 프로젝트에서 봇처럼</td></tr><tr><td class="nw">백필·주기 수집</td><td>활성 프로젝트마다 그 프로젝트 토큰으로, 워터마크도 프로젝트마다</td></tr><tr><td class="nw">Spark 일지</td><td>프로젝트 목록을 <code>projects</code>에서 읽음</td></tr></tbody></table></div>
+<h3 id="이번에-새로-쓴-djangodrf파이썬-기능-1">이번에 새로 쓴 Django·DRF·파이썬 기능<a class="anchor" href="#이번에-새로-쓴-djangodrf파이썬-기능-1" aria-label="이 제목의 링크">#</a></h3>
+<div class="table" tabindex="0"><table><thead><tr><th>기능</th><th>하는 일</th><th>우리 코드</th></tr></thead><tbody><tr><td>Django admin (<code>ModelAdmin</code>, <code>TabularInline</code>)</td><td>관리자 화면을 코드 몇 줄로. 프로젝트 화면 안에 팀원 줄</td><td><code>members/<wbr>admin.py</code></td></tr><tr><td><code>forms.ModelForm</code> + 모델에 없는 칸</td><td>비밀 값처럼 DB에 그대로 안 넣는 칸을 폼에만 두고 <code>save</code>에서 바꿔 넣기</td><td><code>ProjectForm</code></td></tr><tr><td><code>PasswordInput(render_value=False)</code></td><td>저장한 값을 화면에 다시 안 그림</td><td>비밀 값 칸</td></tr><tr><td><code>ModelMultipleChoiceField</code> + <code>_save_m2m</code></td><td>through 모델이 있는 M2M(역할)은 admin이 칸을 못 만들어서 직접</td><td><code>ProjectMemberForm</code></td></tr><tr><td><code>ManyToManyField(through=...)</code></td><td>연결 표에 칸(생성 시각 등)을 더 두는 M2M</td><td><code>Project.members</code></td></tr><tr><td><code>RunPython</code> 데이터 마이그레이션</td><td>칸을 만든 뒤 있던 데이터를 옮기고 나서 NOT NULL</td><td><code>0005</code>·<code>0006</code>·<code>schedules/<wbr>0002</code></td></tr><tr><td><code>prefetch_related(&quot;a__b__c&quot;)</code></td><td>여러 단계 건너 N+1 막기</td><td><code>ROLES_PREFETCH</code></td></tr><tr><td>직렬화기 <code>context</code></td><td>응답 안의 Member 역할을 어느 프로젝트로 볼지 넘기기</td><td><code>ProjectRolesMixin</code></td></tr><tr><td><code>post_save</code> 신호 (테스트에서만)</td><td>옛 테스트가 &quot;팀원 전원 = 프로젝트 팀원&quot;을 전제하니 자동으로 이어 줌</td><td><code>tests/<wbr>conftest.py</code></td></tr><tr><td><code>cryptography.fernet</code> · <code>hashlib</code> · <code>hmac.compare_digest</code></td><td>암호화·해시·시간이 일정한 비교</td><td><code>members/<wbr>secrets.py</code></td></tr><tr><td>whitenoise</td><td>gunicorn에서 admin CSS 같은 정적 파일 내보내기</td><td><code>settings.py</code>, Dockerfile <code>collectstatic</code></td></tr></tbody></table></div>
+<h3 id="하다가-찾은-것-3">하다가 찾은 것<a class="anchor" href="#하다가-찾은-것-3" aria-label="이 제목의 링크">#</a></h3>
+<ul>
+<li>새 규칙을 넣자 옛 테스트 약 80개가 404·NOT NULL로 실패 → conftest 자동 잇기 + <code>@pytest.mark.separate_projects</code>로 끄기</li>
+<li>믹스인에 docstring을 쓰면 drf-spectacular가 Item·Schedule 스키마 설명으로 가져감 → 주석으로</li>
+<li><code>spectacular --file</code>은 기본이 YAML → <code>--format openapi-json</code>을 꼭 붙인다</li>
+<li><code>.env</code>에 키를 넣을 때 끝 <code>=</code>가 빠져 43자 → &quot;Fernet 키 모양이 아니에요&quot;</li>
+<li>빌드 전 이미지엔 <code>cryptography</code>가 없어서 키 만드는 명령이 실패 → <code>openssl</code>로 만듦</li>
+<li>다른 세션이 같은 ERD 파일을 동시에 고치고 있어서, 내 줄만 골라 스테이징(<code>git hash-object</code> + <code>update-index</code>)</li>
+</ul>
+<h3 id="실제로-돌려-본-것-1">실제로 돌려 본 것<a class="anchor" href="#실제로-돌려-본-것-1" aria-label="이 제목의 링크">#</a></h3>
+<ul>
+<li>백엔드 테스트 235개 통과, <code>makemigrations --check</code> 변경 없음, <code>spectacular --validate</code>, 프론트 빌드</li>
+<li>마이그레이션: sqlite에 옛 데이터(팀원 3명, 역할, 일정)를 넣고 올림 → 활성 팀원 2명만 프로젝트에, 역할 그대로, 일정은 처음 프로젝트로. 되돌렸다 다시 올리기 OK</li>
+<li>일회용 백엔드로 API: 은아가 algo-study를 고르면 그 항목만, 연결 칸도 <code>#algo-study</code>. 999는 404</li>
+<li>실제 스택: 마이그레이션 적용, <code>load_config</code>로 비밀 값 4개 저장·복호화, 팀원·역할 옮겨짐, 수신 &quot;projects 다시 읽기 실패&quot; 경고 사라짐, <code>/<wbr>admin</code> 접속(관리자 계정 <code>createsuperuser</code>)</li>
+<li>⚠️ 드롭다운은 브라우저로 눌러 보지 못함 (Chrome 확장 연결 안 됨)</li>
+</ul>
+<h3 id="반영-순서-다른-컴퓨터팀원">반영 순서 (다른 컴퓨터·팀원)<a class="anchor" href="#반영-순서-다른-컴퓨터팀원" aria-label="이 제목의 링크">#</a></h3>
+<ol>
+<li><code>.env</code>에 <code>SECRETS_ENCRYPTION_KEY</code> (팀 공용 값, 공개 안 되는 곳으로 전달)</li>
+<li><code>docker compose up -d --build</code> (migrate는 backend가 뜰 때 자동)</li>
+<li><code>docker compose exec backend python manage.py load_config</code></li>
+<li>관리자: <code>docker compose exec backend python manage.py createsuperuser</code> → <a href="http://localhost:8001/admin/">http://localhost:8001/admin/</a></li>
+<li>MM 채널 ID·이름: <code>/<wbr>admin</code> → Projects → final-pjt에서 채우기 (채널 이름 클릭 → 채널 정보 보기)</li>
+</ol>
+<h3 id="새-레포채널-하나-더-연결하기">새 레포·채널 하나 더 연결하기<a class="anchor" href="#새-레포채널-하나-더-연결하기" aria-label="이 제목의 링크">#</a></h3>
+<ol>
+<li><code>/<wbr>admin</code> → Projects → 추가: GitLab 프로젝트 ID, 레포 경로, MM 채널 ID·이름, 비밀 값 4개, <strong>팀원(+역할)</strong>. 팀원에 넣어야 그 사람 드롭다운에 보인다</li>
+<li>그 레포 Settings → Webhooks: URL <code>https://&lt;NGROK_DOMAIN&gt;/<wbr>webhooks/<wbr>gitlab</code>(<strong>모든 레포가 같은 주소</strong>), Secret token은 <code>openssl rand -hex 20</code>으로 만든 값(레포마다 다르게), 트리거는 final-pjt와 같게</li>
+<li>그 채널 Outgoing Webhook: <code>https://&lt;NGROK_DOMAIN&gt;/<wbr>webhooks/<wbr>mattermost</code></li>
+<li>등록을 먼저 해야 GitLab &quot;Test&quot; 버튼이 401이 안 난다</li>
+</ol>
+<h3 id="env에-계속-필요한-것"><code>.env</code>에 계속 필요한 것<a class="anchor" href="#env에-계속-필요한-것" aria-label="이 제목의 링크">#</a></h3>
+<div class="table" tabindex="0"><table><thead><tr><th>값</th><th></th></tr></thead><tbody><tr><td><code>NGROK_*</code>, <code>GITLAB_BASE_URL</code>, <code>GITLAB_PROJECT_ID</code>, <code>SECRETS_ENCRYPTION_KEY</code>, DB·Django·GMS·Airflow 설정</td><td><strong>꼭 필요</strong> (서비스 전체에 하나인 값)</td></tr><tr><td><code>GITLAB_WEBHOOK_TOKEN</code>, <code>GITLAB_API_TOKEN</code>, <code>MM_OUTGOING_TOKEN</code>, <code>MM_INCOMING_WEBHOOK_URL</code>, <code>GITLAB_PROJECT_PATH</code></td><td>지워도 돌지만 <strong>남겨 두기</strong>: 처음 프로젝트의 비상용(수신이 뜰 때 DB를 못 읽으면 이걸로 검증) + 새 DB의 <code>load_config</code></td></tr><tr><td>새로 연결하는 레포·채널</td><td><code>.env</code>에 아무것도 안 넣음. <code>/<wbr>admin</code>에만</td></tr></tbody></table></div>
+<h3 id="남은-일-1">남은 일<a class="anchor" href="#남은-일-1" aria-label="이 제목의 링크">#</a></h3>
+<ul>
+<li><del><code>git pull</code> (성현 <code>0ecdbe9</code> 프로젝트별 자동완성)</del> ✅</li>
+<li><del>드롭다운을 브라우저로 눌러 보기, 두 번째 레포를 실제로 연결해서 이벤트가 그 프로젝트로 들어오는지</del> ✅ 12/21 확인: <code>11-de-pjt</code>를 연결했고 이벤트·항목이 그 프로젝트로 따로 들어온다</li>
+<li>로컬 브랜치 정리함: <code>feature/<wbr>32</code>(작업 폴더 <code>../<wbr>final-pjt-32</code> 포함)·<code>feature/<wbr>38</code>·<code>feat/<wbr>ops-backfill</code> 삭제. 이제 <code>develop</code> 하나</li>
+</ul>
+<h3 id="공부-순서-추천-이번-범위-4">공부 순서 추천 (이번 범위)<a class="anchor" href="#공부-순서-추천-이번-범위-4" aria-label="이 제목의 링크">#</a></h3>
+<ol>
+<li><code>backend/<wbr>members/<wbr>projects.py</code> 맨 위 설명 → <code>current_project</code>: 헤더 하나로 프로젝트를 정하고 에러를 나누는 법</li>
+<li><code>backend/<wbr>members/<wbr>secrets.py</code>: 해시와 암호화를 언제 쓰는지</li>
+<li><code>backend/<wbr>members/<wbr>admin.py</code>의 <code>ProjectForm</code>: 모델에 없는 칸을 폼에 두고 저장할 때 바꿔 넣는 법</li>
+<li><code>backend/<wbr>members/<wbr>migrations/<wbr>0006_project_member_roles.py</code>: 테이블 만들고 데이터 옮기는 마이그레이션</li>
+<li><code>backend/<wbr>tests/<wbr>test_projects.py</code>의 <code>test_roles_follow_project</code>: 같은 사람이 프로젝트마다 다른 역할로 보이는지</li>
+</ol>
+</section>
+<section><h2 id="21-12201221-시나리오-확인하며-고친-것-프로젝트별-파이프라인-상태"><span class="num">21<span class="dot">. </span></span><span>12/20~12/21: 시나리오 확인하며 고친 것, 프로젝트별 파이프라인 상태</span><a class="anchor" href="#21-12201221-시나리오-확인하며-고친-것-프로젝트별-파이프라인-상태" aria-label="이 제목의 링크">#</a></h2>
+<blockquote class="note"><p>시나리오를 실제 GitLab·MM으로 돌려 보면서 나온 문제를 성현이 고친 이틀. 코드는 거의 성현이 했고, 나는 두 번째 프로젝트(<code>11-de-pjt</code>)를 연결해 보고, 상태를 점검하고, 문서를 코드에 맞췄다.</p>
+</blockquote>
+<h3 id="커밋-순서-4">커밋 순서<a class="anchor" href="#커밋-순서-4" aria-label="이 제목의 링크">#</a></h3>
+<div class="table" tabindex="0"><table><thead><tr><th class="nw">커밋</th><th class="nw">언제</th><th>한 일</th></tr></thead><tbody><tr><td class="nw"><code>0ecdbe9</code></td><td class="nw">12/19 16:45</td><td>검색 자동완성도 프로젝트별(색인 판 3), 화면에 보이는 글도 검색, 검색어 강조(<code>frontend/<wbr>src/<wbr>search.js</code>)</td></tr><tr><td class="nw"><code>159e8e3</code></td><td class="nw">12/19 23:41</td><td>첫 화면 [GitLab 레포]에서 내 프로젝트 레포 고르기, &quot;방금째&quot; → &quot;방금&quot;, 프로젝트 메뉴가 왼쪽에서 잘리던 것</td></tr><tr><td class="nw"><code>78097fc</code></td><td class="nw">12/20 15:47</td><td><strong>판정규칙 v2.3</strong>: 이미 머지된 MR에 새로 단 머리말 코멘트도 항목을 연다</td></tr><tr><td class="nw"><code>fff33aa</code></td><td class="nw">12/20 16:28</td><td>이슈 담당자를 뺐다가 다시 지정하면 항목이 다시 열린다</td></tr><tr><td class="nw"><code>42c4956</code></td><td class="nw">12/21 03:08</td><td><strong>제일 큰 것.</strong> 판정규칙 v2.4(코멘트 수정), 알림 줄 나누기, 정렬, 추천 바로 보이기, 파이프라인 상태 프로젝트별</td></tr><tr><td class="nw"><code>ac83c2d</code></td><td class="nw">12/21 11:15</td><td>detector가 죽던 버그(닫힌 커서), 팀 현황 순서·정렬</td></tr><tr><td class="nw"><code>e3ddb16</code></td><td class="nw">12/21 11:26</td><td>머리말을 고치면 DB의 <code>subtype</code>도 바뀌게</td></tr><tr><td class="nw"><code>ce195e7</code></td><td class="nw">12/21 11:50</td><td>담당자를 연달아 바꾸면 두 번째가 버려지던 것, &quot;은아님이 나를 담당자에서 뺐어요&quot; 문구</td></tr></tbody></table></div>
+<h3 id="코멘트를-고치면-어떻게-되나-v24">코멘트를 고치면 어떻게 되나 (v2.4)<a class="anchor" href="#코멘트를-고치면-어떻게-되나-v24" aria-label="이 제목의 링크">#</a></h3>
+<div class="code diagram"><button class="copy" type="button">복사</button><pre tabindex="0"><code>GitLab<i>에</i><i>서</i> <i>코</i><i>멘</i><i>트</i> <i>수</i><i>정</i> → <i>같</i><i>은</i> Note Hook<i>이</i> <i>한</i> <i>번</i> <i>더</i> <i>옴</i>
+   ▼ normalizer
+note_created  (<i>키</i> gitlab:note:123)            → <i>이</i><i>미</i> <i>받</i><i>은</i> <i>키</i><i>라</i> <i>버</i><i>려</i><i>짐</i>
+note_updated  (<i>키</i> gitlab:note:123:edit:<i>시</i><i>각</i>)   → <i>새</i> <i>이</i><i>벤</i><i>트</i><i>라</i> <i>통</i><i>과</i>
+   ▼ detector: <i>항</i><i>목</i><i>을</i> <i>연</i> <i>코</i><i>멘</i><i>트</i><i>를</i> <i>고</i><i>친</i> <i>건</i><i>가</i>? (note_id<i>로</i> <i>확</i><i>인</i>)
+   ├ [<i>제</i><i>안</i>] → [<i>필</i><i>수</i>]   <i>같</i><i>은</i> <i>항</i><i>목</i><i>의</i> <i>종</i><i>류</i>·<i>제</i><i>목</i>·<i>인</i><i>용</i><i>만</i> <i>바</i><i>꿈</i>
+   ├ <i>머</i><i>리</i><i>말</i> <i>지</i><i>움</i>        <i>닫</i><i>음</i> (prefix_removed, &quot;<i>머</i><i>리</i><i>말</i><i>이</i> <i>사</i><i>라</i><i>졌</i><i>어</i><i>요</i>&quot;)
+   ├ <i>머</i><i>리</i><i>말</i> <i>다</i><i>시</i> <i>붙</i><i>임</i>    <i>다</i><i>시</i> <i>엶</i>
+   └ <i>다</i><i>른</i> <i>답</i><i>글</i><i>을</i> <i>고</i><i>침</i>    <i>항</i><i>목</i><i>은</i> <i>그</i><i>대</i><i>로</i></code></pre></div>
+<ul>
+<li>전에는 수정본도 키가 같아서 통째로 버려졌다. <strong>중복을 막는 키가 너무 넓으면 진짜 새 일도 버려진다</strong></li>
+<li>담당자 버그도 같은 종류다. GitLab이 두 번째 변경부터 <code>updated_at</code>을 안 올려서 키가 같아졌다 → 바뀐 모습(담당자 목록)을 키에 넣어 구분</li>
+</ul>
+<h3 id="화면에서-달라진-것">화면에서 달라진 것<a class="anchor" href="#화면에서-달라진-것" aria-label="이 제목의 링크">#</a></h3>
+<div class="table" tabindex="0"><table><thead><tr><th class="nw">곳</th><th>달라진 것</th></tr></thead><tbody><tr><td class="nw">나의 현황 · 팀 현황</td><td>최신순(기본) / 오래된 순. 공백을 따로 묶지 않는다. 기준은 새 칸 <code>opened_at</code>(항목이 생긴 시각). 탭·정렬이 주소에 남아서 뒤로 와도 그대로</td></tr><tr><td class="nw">최근 닫힘</td><td>보는 사람 입장으로: &quot;내가 승인했어요&quot;, &quot;은아님이 나를 담당자에서 뺐어요&quot;</td></tr><tr><td class="nw">비슷한 이전 논의</td><td>여는 순간 단어가 겹치는 글을 바로 찾고(ES), 미리 계산한 임베딩 추천은 뒤에. 추천 계산도 1시간 → 5분마다</td></tr><tr><td class="nw">MM 알림</td><td>첫 줄 / 인용 / 닫는 방법 / cc / 링크로 줄을 나눔. 인용은 80 → 100자</td></tr><tr><td class="nw">설정의 파이프라인 상태</td><td>고른 프로젝트 것만. 합친 기록은 <code>전체</code> 표시</td></tr></tbody></table></div>
+<h3 id="dag는-얼마마다-도나">DAG는 얼마마다 도나<a class="anchor" href="#dag는-얼마마다-도나" aria-label="이 제목의 링크">#</a></h3>
+<div class="table" tabindex="0"><table><thead><tr><th class="nw">DAG</th><th class="nw">간격</th><th>하는 일</th></tr></thead><tbody><tr><td class="nw"><code>sotong_collect</code></td><td class="nw">10분</td><td>웹훅이 놓친 것 메우기</td></tr><tr><td class="nw"><code>sotong_search</code></td><td class="nw">5분</td><td>검색 색인 → 추천 계산</td></tr><tr><td class="nw"><code>sotong_recommend</code></td><td class="nw">매시 20분</td><td>빈 임베딩 다시 만들기 → 추천 계산</td></tr><tr><td class="nw"><code>sotong_daily</code></td><td class="nw">매일 00:30</td><td>HDFS 적재 → 팀 소통 일지 · 파일 추이</td></tr></tbody></table></div>
+<ul>
+<li><strong>10분을 기다려야 수집되는 게 아니다.</strong> 평소에는 웹훅으로 바로 들어온다. 10분 주기는 노트북이나 ngrok이 꺼져 있을 때를 위한 것</li>
+<li>SSAFY 명세(F1301)는 &quot;정해진 주기&quot;라고만 한다. 10분은 우리가 정한 값. 급하면 <code>docker compose exec airflow airflow dags trigger sotong_collect</code></li>
+</ul>
+<h3 id="1221에-점검하다가-찾은-것">12/21에 점검하다가 찾은 것<a class="anchor" href="#1221에-점검하다가-찾은-것" aria-label="이 제목의 링크">#</a></h3>
+<p><strong>① detector가 1분마다 죽고 있었다 (10:42~11:16)</strong></p>
+<ul>
+<li>컨테이너는 <code>Up</code>인데 Flink 잡은 <code>RESTARTING</code>, 이벤트 47건이 밀림. <strong><code>docker compose ps</code>만 보면 모른다.</strong> <code>flink list</code>나 <a href="http://localhost:8082">http://localhost:8082</a> 를 같이 봐야 한다</li>
+<li>원인: <code>store.py</code>에서 <code>first_note_ids(cur, …)</code>가 <code>with conn.cursor() as cur:</code> 블록 <strong>밖</strong>에 있었다. 블록이 끝나면 커서가 닫힌다 → <code>the cursor is closed</code>. 한 단계 들여써서 해결(<code>ac83c2d</code>)</li>
+<li>열린 항목이 있는 채로 잡을 <strong>새로 올릴 때만</strong> 타는 코드라 DB 없이 도는 테스트로는 안 잡혔다</li>
+<li>고친 뒤 밀린 이벤트가 모두 처리됐다. Kafka가 들고 있어서 잃은 건 없음 (ADR-001이 말한 이유 그대로)</li>
+</ul>
+<p><strong>② 두 프로젝트의 파이프라인 상태가 똑같이 보인 이유</strong></p>
+<ul>
+<li>데이터는 나뉘어 있었다(12/20 이벤트: final-pjt 62 + 11-de-pjt 5 = 67). 화면이 프로젝트별 기록이 없으면 <strong>합친 기록</strong>을 대신 보여 준 것</li>
+<li>일일 배치는 10:32에 예전 코드로 돌았고, 프로젝트별로 기록하는 코드는 10:40에 받았다. 다음 배치부터 나뉜다</li>
+<li>&quot;임베딩 다시 만들기&quot;는 원래 합친 기록만 남겨서 계속 <code>전체</code>로 보인다</li>
+<li>&quot;검색 색인 대조: 원본과 건수가 달라요&quot;는 새 문서가 들어온 뒤 5분 안에 보이면 정상</li>
+</ul>
+<p><strong>③ notifier는 한 명만 켠다</strong></p>
+<ul>
+<li>성현과 내가 각자 노트북에서 전체 스택을 켜면 같은 이벤트를 둘 다 처리해서 MM 알림이 두 번 간다. 이미 보냈는지 적는 <code>sent_notifications</code>가 각자 DB에 있어서 서로 모른다</li>
+<li>그래서 한 명은 끄고 쓰기로 했다. 지금은 내 쪽이 꺼져 있다 (12/21 10:42부터)</li>
+<li>꺼 둔 동안 알림은 내 Kafka에 밀린다(13시쯤 2건). 내가 맡게 되면 켜는 순간 밀린 것이 MM으로 나간다. 성현이 이미 보낸 알림이면 또 두 번 가는 셈이니, 넘겨받을 때 밀린 것부터 확인한다</li>
+</ul>
+<h3 id="pull-받은-뒤-무엇을-다시-띄우나">pull 받은 뒤 무엇을 다시 띄우나<a class="anchor" href="#pull-받은-뒤-무엇을-다시-띄우나" aria-label="이 제목의 링크">#</a></h3>
+<div class="table" tabindex="0"><table><thead><tr><th>바뀐 곳</th><th>할 것</th><th>이유</th></tr></thead><tbody><tr><td><code>backend/</code></td><td><code>docker compose up -d --build backend</code></td><td>코드가 이미지 안에 있음. notifier도 backend 코드로 만드니, <strong>알림을 맡은 사람</strong>은 <code>backend notifier</code>로 같이 빌드한다</td></tr><tr><td><code>frontend/</code></td><td><code>docker compose up -d --build frontend</code></td><td>3000은 빌드본. 5173(<code>npm run dev</code>)은 바로 반영</td></tr><tr><td><code>pipeline/<wbr>normalizer</code> · <code>receiver</code></td><td><code>docker compose up -d --build normalizer</code> (또는 <code>receiver</code>)</td><td>코드가 이미지 안에 있음</td></tr><tr><td><code>pipeline/<wbr>detector</code></td><td>잡만 취소: <code>docker compose exec jobmanager flink list</code> → <code>flink cancel &lt;잡 ID&gt;</code></td><td>폴더가 연결돼 있어서 빌드는 필요 없음. <code>detector-submit</code>이 30초 안에 새 코드로 다시 올린다</td></tr><tr><td><code>airflow/<wbr>dags</code> · <code>spark/<wbr>jobs</code></td><td>없음</td><td>폴더가 연결돼 있어서 다음 실행부터 반영</td></tr></tbody></table></div>
+<h3 id="문서에서-고친-것-1221-40">문서에서 고친 것 (12/21, #40)<a class="anchor" href="#문서에서-고친-것-1221-40" aria-label="이 제목의 링크">#</a></h3>
+<p>브랜치 <code>docs/<wbr>40-sync-docs</code>, 커밋 <code>daafe3f</code>. 이 개발 흐름 문서는 커밋되지 않는다(<code>.git/<wbr>info/<wbr>exclude</code>의 <code>eunah_personal/</code>).</p>
+<div class="table" tabindex="0"><table><thead><tr><th>문서</th><th>고친 것</th></tr></thead><tbody><tr><td>API 명세</td><td><code>opened_at</code>, 정렬, 닫힘 문구, 비슷한 이전 논의, 자동완성 프로젝트별, 파이프라인 상태 프로젝트별. v0.4 &quot;아직 구현 전&quot; → 구현 끝</td></tr><tr><td>Kafka 명세 (v1.5)</td><td><code>note_updated</code>, 담당자 연달아 바꿀 때의 키, <code>prefix_removed</code>. 12/19 &quot;제안&quot;이던 것 → 구현됨</td></tr><tr><td>ERD</td><td><code>prefix_removed</code> · <code>note_updated</code>, <code>items/<wbr>0007</code>, #38 &quot;브랜치&quot; 표시 뺌</td></tr><tr><td>판정규칙 · 시나리오 (v1.2)</td><td>알림 예시 줄 나누기, 인용 100자, 담당자 다시 지정, v2.3·v2.4를 시나리오에도</td></tr><tr><td>기능정의서 · 기획서</td><td>&quot;야간 백필&quot; → 10분 주기 수집. 검색·추천·일지·파일 추이·파이프라인 상태(E-09~E-13) 추가</td></tr><tr><td>파이프라인 설계 · ADR · README들</td><td>DAG 간격 표, #38 구현 끝, Airflow·Spark·HDFS·ES 설명과 포트</td></tr></tbody></table></div>
+<h3 id="남은-일-2">남은 일<a class="anchor" href="#남은-일-2" aria-label="이 제목의 링크">#</a></h3>
+<ul>
+<li>3000 화면도 10:29 빌드본 → <code>docker compose up -d --build frontend</code></li>
+<li>12/20 일일 배치 다시 돌리기 (안 하면 00:30 배치부터 나뉨): <code>docker compose exec airflow airflow dags trigger sotong_daily -c '{&quot;day&quot;: &quot;2026-12-20&quot;}'</code></li>
+<li>성현과 정할 것: ADR-002 상태가 아직 &quot;제안&quot;이다. 둘 다 동의했으면 &quot;확정&quot;으로</li>
+</ul>
+<h3 id="공부-순서-추천-이번-범위-5">공부 순서 추천 (이번 범위)<a class="anchor" href="#공부-순서-추천-이번-범위-5" aria-label="이 제목의 링크">#</a></h3>
+<ol>
+<li><code>pipeline/<wbr>normalizer/<wbr>normalize.py</code>의 <code>from_note</code> · <code>is_edit</code> · <code>from_issue</code>: 같은 일은 한 번만, 다른 일은 안 버리게 키를 만드는 법</li>
+<li><code>pipeline/<wbr>detector/<wbr>gap_logic.py</code>의 <code>_on_note_edit</code>: 위 그림이 코드로 어떻게 되는지</li>
+<li><code>pipeline/<wbr>detector/<wbr>store.py</code>의 <code>load_open_items</code>: <code>with</code> 블록과 커서의 수명 (①의 버그 자리)</li>
+<li><code>backend/<wbr>insights/<wbr>queries.py</code>의 <code>latest_runs</code>: 프로젝트 기록이 없으면 합친 기록으로 대신하는 곳 (②의 이유)</li>
+<li><code>backend/<wbr>insights/<wbr>views.py</code>의 <code>merge_recs</code>: 두 추천을 합치면서 이미 보인 줄의 자리를 지키는 법</li>
+<li><code>backend/<wbr>items/<wbr>presenters.py</code>의 <code>closed_text</code>: 같은 일을 보는 사람마다 다른 문장으로</li>
+</ol>
+</section></main>
+<script>const nav=document.getElementById('nav'),menu=document.getElementById('menu'),root=document.documentElement;
+const links=new Map([...nav.querySelectorAll('li a')].map(a=>[decodeURIComponent(a.hash.slice(1)),a]));
+const heads=[...document.querySelectorAll('main h2,main h3')].filter(h=>links.has(h.id));
+let last,wait;
+function spy(){wait=0;let cur=heads[0];for(const h of heads){if(h.getBoundingClientRect().top>130)break;cur=h}
+ if(innerHeight+scrollY>=root.scrollHeight-4)cur=heads[heads.length-1];
+ if(cur===last)return;last=cur;
+ nav.querySelectorAll('.on,.here').forEach(e=>e.classList.remove('on','here'));
+ const a=links.get(cur.id);a.classList.add('here');(a.closest('ul')||a).closest('li').classList.add('on');
+ const r=a.getBoundingClientRect(),n=nav.getBoundingClientRect();
+ if(r.top<n.top+50||r.bottom>n.bottom-30)nav.scrollTop+=r.top-n.top-n.height/3}
+addEventListener('scroll',()=>{if(!wait)wait=requestAnimationFrame(spy)},{passive:true});addEventListener('resize',spy);spy();
+function toggle(o){nav.classList.toggle('open',o);menu.setAttribute('aria-expanded',nav.classList.contains('open'))}
+menu.onclick=()=>toggle();nav.addEventListener('click',e=>{if(e.target.closest('a'))toggle(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)});
+document.getElementById('theme').onclick=()=>{const dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
+ root.dataset.theme=dark?'light':'dark';try{localStorage.setItem('devflow-theme',root.dataset.theme)}catch(e){}};
+document.querySelectorAll('.copy').forEach(b=>b.onclick=async()=>{const c=b.parentNode.querySelector('code');
+ try{await navigator.clipboard.writeText(c.textContent);b.textContent='복사됨'}catch(e){getSelection().selectAllChildren(c);b.textContent='선택됨'}
+ setTimeout(()=>b.textContent='복사',1500)});
+</script></body></html>
